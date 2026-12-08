@@ -12,9 +12,9 @@ import subprocess
 import cv2
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "renders/src/footage")
-W, H, FPS = 1920, 1080, 30
+ROOT = os.environ.get("EDIT_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # another edit can reuse these tools
+SRC = os.environ.get("EDIT_SRC") or os.path.join(ROOT, "renders/src/footage")
+W, H, FPS = int(os.environ.get("OUT_W", "1920")), int(os.environ.get("OUT_H", "1080")), 30   # OUT_W/OUT_H: e.g. a vertical edit
 ASPECT = W / H
 TONEMAP = ("zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
            "zscale=t=bt709:m=bt709:r=tv,format=yuv420p")

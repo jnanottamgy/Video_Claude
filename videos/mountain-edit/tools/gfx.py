@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 1920, 1080
+W, H = int(os.environ.get("OUT_W", "1920")), int(os.environ.get("OUT_H", "1080"))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, "renders/fonts")
 F_BIG = os.path.join(FONTS, "anton-latin-400-normal.ttf")

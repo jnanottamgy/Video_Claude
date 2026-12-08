@@ -62,11 +62,18 @@ def src_of(spec, t):
     return s0 + (t - spec["t0"]) * speed
 
 
+WINDOW = [None]          # (f0, f1) of the chunk this worker is rendering: decode only what it needs
+
+
 @functools.lru_cache(maxsize=12)
 def source(key):
-    """A decoded source for a shot, panel or tile, sized from every time and view it will ask for."""
+    """A decoded source for a shot, panel or tile, sized from every time and view it will ask for (within the
+    chunk being rendered, when the shot overlaps it, so a long shot can be split across workers)."""
     spec = edl.SPECS[key]
-    ts = np.arange(spec["F0"] - spec.get("_pre", 0), spec["F1"] + 1 + spec.get("_post", 0)) / FPS
+    fa, fb = spec["F0"] - spec.get("_pre", 0), spec["F1"] + 1 + spec.get("_post", 0)
+    if WINDOW[0] is not None and WINDOW[0][0] < fb and WINDOW[0][1] > fa:
+        fa, fb = max(fa, WINDOW[0][0] - 3), min(fb, WINDOW[0][1] + 3)
+    ts = np.arange(fa, fb) / FPS
     times = [src_of(spec, t) for t in ts]
     views = [view_of(spec, t) for t in ts]
     aspect = spec.get("aspect", W / H)
@@ -515,6 +522,8 @@ def mix(tx, a, b, u, t, f):
         return a * (1 - u) + b * u
     if k == "tear":
         return fx2.tear(a, b, u, tx.get("seed", 7), tx.get("x0", 0.52), tx.get("slope", 0.12), tx.get("spread", 0.75))
+    if k == "fn":                                       # a transition written by the edit: fn(a, b, u, t)
+        return tx["fn"](a, b, u, t)
     if k == "flash":                                    # a camera flash across the cut
         if u < 0.5:
             k2 = (u / 0.5) ** 3
@@ -662,6 +671,8 @@ def write_still(f, path):
 
 def render_chunk(args):
     k, f0, f1, out = args
+    WINDOW[0] = (f0, f1)
+    source.cache_clear()
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -719,9 +730,15 @@ def main():
     starts = sorted(set([f_start] + [s["F0"] for s in SHOTS if f_start < s["F0"] < f_end]))
     bounds, last = [f_start], f_start
     for st in starts[1:]:
+        while st - last > 2 * a.chunk:                   # a long shot is split too (each chunk decodes its own part)
+            last += a.chunk
+            bounds.append(last)
         if st - last >= a.chunk:
             bounds.append(st)
             last = st
+    while f_end - last > 2 * a.chunk:
+        last += a.chunk
+        bounds.append(last)
     bounds.append(f_end)
     jobs = []
     for k in range(len(bounds) - 1):

@@ -3,11 +3,12 @@
 All images are float32 RGB 0..1, 1920x1080.
 """
 import functools
+import os
 
 import cv2
 import numpy as np
 
-W, H = 1920, 1080
+W, H = int(os.environ.get("OUT_W", "1920")), int(os.environ.get("OUT_H", "1080"))
 REC709 = np.array([0.2126, 0.7152, 0.0722], np.float32)
 
 
