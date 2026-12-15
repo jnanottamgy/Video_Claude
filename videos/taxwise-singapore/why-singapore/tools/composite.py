@@ -51,11 +51,12 @@ def env(t, t0, decay):
 def hits(t):
     """(punch scale, shake dx, dy, rot, chroma px, flash alpha, zoom-blur k) at time t."""
     s, dx, dy, rot, ca, fl, zb = 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-    for t0 in (DROP, FINAL):
-        e = env(t, t0 - 0.012, 0.30)
-        s += 0.055 * e; ca += 9.0 * env(t, t0 - 0.012, 0.22); fl += 0.85 * env(t, t0 - 0.012, 0.11)
-        zb += 0.75 * env(t, t0 - 0.012, 0.09)
-        ox, oy, orot = fx.shake_offset(t, t0 - 0.012, 26.0, 0.30, seed=int(t0 * 10))
+    for t0, fa in ((DROP, 0.85), (FINAL, 0.62)):           # the final hit's own light burst carries more of it
+        t1 = t0 - 0.020                                      # land on the frame the hit sounds in (picture a hair early)
+        e = env(t, t1, 0.30)
+        s += 0.055 * e; ca += 9.0 * env(t, t1, 0.22); fl += fa * env(t, t1, 0.11)
+        zb += 0.75 * env(t, t1, 0.09)
+        ox, oy, orot = fx.shake_offset(t, t1, 26.0, 0.30, seed=int(t0 * 10))
         dx += ox; dy += oy; rot += orot
     for t0 in DOWNBEATS:
         if abs(t0 - DROP) < 0.05:

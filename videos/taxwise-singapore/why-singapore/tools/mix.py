@@ -29,6 +29,18 @@ def load(name):
     """(stereo array, hit seconds): library effects by id (hit = manifest hit_s), media-use ones by file (hit = peak)."""
     if name in _cache:
         return _cache[name]
+    if name == "@thump":                               # a heartbeat beat: a 62->44 Hz sine body plus a soft click
+        t = np.arange(int(0.32 * SR)) / SR
+        f = 44 + 18 * np.exp(-t / 0.05)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        env = np.exp(-t / 0.075) * (1 - np.exp(-t / 0.004))
+        body = (np.sin(ph) + 0.55 * np.sin(2.4 * ph) + 0.25 * np.sin(3.7 * ph)) * env   # partials up to ~230 Hz: a phone speaker hears it
+        nz = sosfilt(butter(2, [90, 320], "band", fs=SR, output="sos"), np.random.default_rng(3).standard_normal(len(t)))
+        thud = nz / (np.abs(nz).max() + 1e-9) * np.exp(-t / 0.03) * 0.35
+        x = np.stack([body + thud] * 2, 1)
+        x = x / np.abs(x).max()
+        _cache[name] = (x, 0.012)
+        return _cache[name]
     p = os.path.join(MEDIA, name + ".mp3")
     if os.path.exists(p):
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"],
@@ -63,52 +75,72 @@ def cue(t, name, rel=-8.0, **o):
 
 def build_cues():
     b = B["beats"]
-    # ---- HOOK (intro, no drums)
-    cue(0.02, "woosh-5", -10, hp=200)                      # line 1 rising in
-    cue(0.514, "woosh-5", -11, hp=200)                     # line 2
-    cue(1.028, "woosh-3", -10, hp=200)                     # line 3 (2026?)
-    cue(1.542, "fast-swoosh", -9, hp=150)                  # the question flies up
-    cue(2.056, "sword-slash-3", -9, hp=180)                # #3 SWITZERLAND slams
-    cue(2.571, "sword-slash-3", -9, hp=180, pitch=2)       # #2 HONG KONG
-    cue(3.085, "sword-impact", -9, hp=160)                 # #1 card slams
-    cue(3.10, "digital-text", -11, len=0.5)                # the scramble starts
+    # ---- HOOK (builder A's cue list; the intro has no drums)
+    cue(0.02, "woosh-5", -10, hp=200)                      # line 1 already rising on frame 0
+    cue(0.06, "shine", -16)                                # sunrise flare on the globe's horizon
+    cue(0.514, "woosh-5", -11, hp=200)                     # line 2 punch
+    cue(1.028, "woosh-3", -9, hp=200)                      # IN 2026? punch
+    cue(1.35, "shine", -13)                                # sweep across 2026?
+    cue(1.65, "fast-swoosh", -9, hp=150)                   # the question flies up into the title
+    cue(1.85, "click-soft", -16)                           # list header tracks in
+    cue(2.075, "sword-slash-3", -9, hp=180)                # #3 SWITZERLAND slams
+    cue(2.28, "counter", -21, len=0.5)                     # the ghost #1's dashes tick on
+    cue(2.59, "sword-slash-3", -9, hp=180, pitch=2)        # #2 HONG KONG slams
+    cue(3.10, "sword-impact", -8, hp=160)                  # #1 slams
+    cue(3.07, "digital-text", -11, len=0.5)                # the scramble chatters
+    cue(3.50, "woosh-4", -14, hp=200)                      # the globe whips
+    cue(3.70, "@thump", None, abs=-20)                     # heartbeat in the silence: lub...
+    cue(3.87, "@thump", None, abs=-23)                     # ...dub
+    for t in (3.600, 3.667, 3.733, 3.833, 3.933, 4.067):
+        cue(t, "click-soft", None, abs=-31)                # the slot machine slowing to a stop
     cue(3.599, "lowpass-woosh", None, abs=-24, rev=True, end=DROP)   # suck-in through the silence
-    cue(3.62, "bicycle-chain", None, abs=-30, len=0.45)    # the slot machine slowing
-    # ---- THE DROP: SINGAPORE
+    # ---- THE DROP: SINGAPORE (builder A's cue list)
     cue(DROP, "cinematic-electric-hit", -3, hp=60)
     cue(DROP, "sword-impact", -7, hp=120)
-    cue(DROP + 0.12, "shine", -10)                         # #1 medallion pops
-    cue(4.70, "shine", -12)                                # medallion shine
+    cue(4.233, "shine", -10)                               # #1 medallion pops (coin flip)
     cue(4.35, "slow-woosh", -16, hp=200)                   # skyline drawing on
+    cue(4.70, "shine", -12)                                # medallion shine
     cue(5.141, "woosh-5", -12, hp=250)                     # #1 MOST COMPETITIVE ECONOMY
+    cue(5.87, "shine", -15)                                # sweep across SINGAPORE
     cue(6.169, "woosh-5", -12, hp=250)                     # #1 FREEST ECONOMY
+    cue(6.664, "sparkle", -14)                             # star glint on the medallion
     cue(7.198, "pop", -11)                                 # 5 REASONS WHY pill
-    cue(7.95, "woosh-4", -10, hp=150)                      # collapse into the ring
-    cue(8.20, "shine", -12)                                # the ring forms
-    # ---- 01 LOW TAX
-    cue(8.30, "counter", -12, len=0.95)                    # 0 -> 17 roll
-    cue(9.254, "click", -8)                                # 17% lands
+    cue(7.60, "woosh-1", -12, hp=200, rev=True, end=7.95)  # everything sucked into the ring centre
+    cue(7.98, "sparkle", -13)                              # the disc dissolves into gold dust
+    cue(8.05, "shine", -11)                                # its rim opens into THE RING
+    # ---- 01 LOW TAX (builder B's cue list)
+    cue(8.35, "woosh-5", -15, hp=300)                      # kicker + head rise
+    cue(8.36, "counter", -12, len=0.9)                     # odometer 0 -> 17
+    cue(9.254, "click", -8)                                # 17% lands (snare)
     cue(9.254, "impact-bass-1", -12, hp=90)
+    cue(9.95, "shine", -15)                                # a glint runs up the gauge
     cue(10.282, "woosh-3", -11, hp=200)                    # head flips: JUST STARTING UP?
-    cue(10.36, "bicycle-chain", -15, len=0.9)              # gauge drains 17 -> 6.4
-    cue(11.311, "click", -8)                               # 6.4% lands
-    cue(11.85, "fast-swoosh", -11, hp=200)                 # roll down toward 0
-    # ---- 02 KEEP WHAT YOU EARN
-    cue(12.339, "sword-impact", -6, hp=120)                # 0% SLAM
-    cue(12.339, "impact-bass-2", -10, hp=80)
-    cue(13.367, "woosh-5", -13, hp=250)                    # label
-    cue(14.395, "woosh-2", -10, hp=180)                    # the 3D flip
-    cue(14.42, "click", -10)
-    cue(15.424, "shine", -12)                              # sweep on the second 0%
-    cue(15.95, "slow-woosh", -15, hp=200)                  # gauge starts to fill
-    # ---- 03 START FAST
-    cue(16.50, "counter", -12, len=0.95)                   # 0 -> 100 roll
+    cue(10.30, "bicycle-chain", -15, len=1.0)              # rolls down 17 -> 6.4, the gauge draining
+    cue(11.310, "click", -8)                               # ~6.4% lands (snare)
+    cue(11.55, "shine", -15)                               # sweep across ~6.4%
+    cue(12.03, "fast-swoosh", -11, hp=200)                 # 6.4 -> 0, fast
+    cue(12.30, "woosh-2", -12, hp=200)                     # the 0% flying in
+    # ---- 02 KEEP WHAT YOU EARN (builder B's cue list)
+    cue(12.367, "sword-impact", -6, hp=120)                # 0% SLAM (biggest hit of the reasons)
+    cue(12.367, "impact-bass-2", -10, hp=80)
+    cue(12.48, "shine", -14)                               # the rim flares gold
+    cue(13.40, "woosh-5", -13, hp=250)                     # label rises
+    cue(14.565, "woosh-2", -10, hp=180)                    # the 3D flip, blurred half-way
+    cue(14.715, "click", -10)                              # ...settles with a glow
+    cue(15.68, "shine", -12)                               # sweep across the second 0%
+    cue(16.05, "slow-woosh", -15, hp=200)                  # the gauge starts to fill, camera pushes in
+    # ---- 03 START FAST (builder B's cue list)
+    cue(16.52, "counter", -12, len=0.95)                   # 12 -> 100
     cue(17.480, "chime", -10)                              # the circle closes: 100%
     cue(17.480, "shine", -12)
-    cue(18.508, "gun-reload", -12, hp=200)                 # the ring becomes a stopwatch (crown out)
-    cue(18.62, "bicycle-chain", -15, len=0.85)             # hand sweeping
-    cue(19.537, "ping", -9)                                # 15 MIN lands
-    cue(20.08, "woosh-3", -12, hp=200)                     # stopwatch retracts
+    cue(18.20, "woosh-5", -17, hp=400, pitch=5)            # a comet runs round the closed ring
+    cue(18.52, "gun-reload", -12, hp=200)                  # the crown rises: a stopwatch
+    cue(18.748, "sparkle", -17)                            # crown glint
+    cue(18.57, "bicycle-chain", -17, len=0.38)             # 60 ticks draw on
+    cue(18.77, "counter", -15, len=0.77)                   # the hand sweeps, minutes 0 -> 15
+    cue(19.537, "ping", -9)                                # 15 MIN lands with a tick
+    cue(19.537, "click", -11)
+    cue(20.15, "woosh-3", -12, hp=200)                     # the stopwatch retracts
     # ---- 04 GO GLOBAL (builder C's cue list)
     cue(20.60, "digital-text", -13, len=0.45)              # dots fill the globe from the centre out
     cue(20.80, "sparkle", -15)
