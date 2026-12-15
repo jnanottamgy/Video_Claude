@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="./vendor/gsap.min.js"></script>
+    <!-- design/ links to videos/taxwise-singapore/design: fonts, tokens, the TW mark, and the reel's shared bg/ring/layout -->
+    <link rel="stylesheet" href="./design/taxwise.css" />
+    <link rel="stylesheet" href="./design/why.css" />
+    <script src="./design/tw-mark.js"></script>
+    <script src="./design/why-bg.js"></script>
+    <script src="./design/why-ring.js"></script>
+  </head>
+  <body style="margin:0;background:#000">
+    <!-- T0 = this scene's global start (reel seconds) = startFrame / 30. DUR = frames / 30. -->
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.1" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.1" data-track-index="0">
+        <div id="ringwrap" class="why-layer"></div>
+        <div class="why-kicker"><span class="n why-gold">01</span><span class="w">Low tax</span></div>
+        <div class="why-head" id="head">Corporate tax</div>
+        <div class="why-num why-gold" id="num">17%</div>
+        <div class="why-label" id="label">Flat corporate tax rate</div>
+        <div class="why-foot" id="foot">Source: IRAS</div>
+      </div>
+    </div>
+    <script>
+      var T0 = 8.2333, DUR = 4.1;
+      whyBG.mount(document.getElementById("stage"));
+      document.getElementById("ringwrap").innerHTML = whyRing.markup({ id: "ring" });
+      var tl = gsap.timeline({ paused: true });
+      whyBG.drive(tl, T0, DUR);
+      var gp = { p: 0 };
+      tl.to("#ring-track", { attr: { opacity: 1 }, duration: 0.3 }, 0);
+      tl.to(gp, { p: 0.17, duration: 1.0, ease: "power3.out", onUpdate: function () { whyRing.setGauge("ring", gp.p); } }, 0.05);
+      tl.fromTo("#num", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.05);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
