@@ -10,32 +10,599 @@
     <script src="./design/tw-mark.js"></script>
     <script src="./design/why-bg.js"></script>
     <script src="./design/why-ring.js"></script>
+    <style>
+      .L { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; overflow: visible; }
+
+      /* ---- the head: two masked lines ---- */
+      #head { position: absolute; left: 40px; right: 40px; top: 396px; }
+      .hl { position: relative; height: 78px; margin-bottom: 4px; }
+      .hi { display: block; font-family: var(--tw-sans); font-weight: 800; font-size: 72px; line-height: 78px; letter-spacing: -0.01em;
+            text-transform: uppercase; color: var(--tw-ivory); text-align: center; white-space: nowrap; opacity: 0; }
+      /* gold metal with a sheen layer on top (background-position of layer 1 drives the sweep) */
+      .g2 { color: transparent; -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat;
+            background-image: linear-gradient(100deg, rgba(255,250,236,0) 0%, rgba(255,250,236,0) 38%, rgba(255,252,244,0.95) 50%, rgba(255,250,236,0) 62%, rgba(255,250,236,0) 100%),
+                              linear-gradient(180deg, #fff6d8 0%, #f0d58f 34%, #cfa75a 60%, #a57f3a 100%);
+            background-size: 360px 100%, 100% 100%; background-position: -2000px 0, 0 0;
+            filter: drop-shadow(0 3px 0 rgba(50, 32, 6, 0.45)) drop-shadow(0 0 26px rgba(232, 196, 120, 0.30)); }
+
+      /* ---- the wordmark (big under the mark, then the header lockup) ---- */
+      #wm { transform-origin: 540px 1185px; }
+      #wmShade { filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45)); }
+      #wmTx { position: absolute; left: 0; right: 0; top: 1118px; display: flex; justify-content: center; font-family: var(--tw-sans); font-weight: 700;
+              font-size: 84px; line-height: 84px; letter-spacing: 0.12em; padding-left: 0.12em; color: var(--tw-ivory); white-space: nowrap; }
+      #wmTx .m { display: inline-block; overflow: hidden; height: 84px; }
+      #wmTx .l { display: inline-block; }
+      #wmCs { position: absolute; left: 0; right: 0; top: 1214px; transform-origin: 540px 15px; display: flex; justify-content: center; font-family: var(--tw-sans); font-weight: 500;
+              font-size: 30px; line-height: 30px; letter-spacing: 0.42em; padding-left: 0.42em; white-space: nowrap; opacity: 0; }
+      #wmCs .c { display: inline-block; }
+
+      /* ---- NOW IN SINGAPORE chip ---- */
+      #chipRow { position: absolute; left: 0; right: 0; top: 1289px; height: 66px; display: flex; justify-content: center; }
+      #chip { position: relative; width: 604px; height: 66px; box-sizing: border-box; border-radius: 33px; display: flex; align-items: center; justify-content: center; gap: 16px;
+              background: linear-gradient(180deg, rgba(36, 56, 104, 0.70) 0%, rgba(12, 22, 50, 0.70) 100%);
+              border: 1.5px solid rgba(222, 190, 122, 0.70);
+              box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 244, 220, 0.16), 0 0 30px rgba(232, 196, 120, 0.14);
+              backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; }
+      #chipTx { font-family: var(--tw-sans); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: 0.22em; color: var(--tw-ivory); white-space: nowrap; margin-right: -0.22em; }
+      #chipPin { display: block; width: 26px; height: 35px; overflow: visible; transform-origin: 13px 35px; }
+
+      /* ---- the services card ---- */
+      #cardP { perspective: 1800px; perspective-origin: 540px 980px; }
+      #card { position: absolute; left: 90px; top: 560px; width: 900px; height: 840px; transform-origin: 450px 420px; opacity: 0; }
+      #cardBg { position: absolute; inset: 0; border-radius: 36px;
+                background:
+                  linear-gradient(118deg, rgba(255, 244, 220, 0.07) 0%, rgba(255, 244, 220, 0.02) 26%, rgba(255, 244, 220, 0) 27%),
+                  linear-gradient(180deg, rgba(26, 44, 88, 0.74) 0%, rgba(12, 24, 54, 0.70) 46%, rgba(6, 12, 30, 0.76) 100%);
+                box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55), 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 240, 210, 0.12);
+                backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+      #cardEdge { position: absolute; left: 0; top: 0; width: 900px; height: 840px; overflow: visible; }
+      #ctitle { position: absolute; left: 0; right: 0; top: 40px; height: 44px; text-align: center; font-family: var(--tw-sans); font-weight: 700; font-size: 36px;
+                line-height: 44px; letter-spacing: 0.14em; padding-left: 0.14em; white-space: nowrap; }
+      #crule { position: absolute; left: 170px; top: 104px; width: 560px; transform-origin: 280px 1px; }
+      .row { position: absolute; left: 0; right: 0; height: 64px; }
+      .ckw { position: absolute; left: 50px; top: -2px; width: 68px; height: 68px; }
+      .rowHi { position: absolute; left: 0; top: 0; width: 420px; height: 64px; border-radius: 32px; opacity: 0;
+               background: linear-gradient(90deg, rgba(232, 196, 120, 0) 0%, rgba(240, 210, 146, 0.16) 50%, rgba(232, 196, 120, 0) 100%); }
+      .ckglow { position: absolute; left: -36px; top: -36px; width: 140px; height: 140px; border-radius: 50%; opacity: 0;
+                background: radial-gradient(circle, rgba(243, 222, 170, 0.55) 0%, rgba(232, 196, 120, 0.22) 35%, rgba(232, 196, 120, 0) 70%); }
+      .ck { position: absolute; left: 0; top: 0; width: 68px; height: 68px; overflow: visible; }
+      .rt { position: absolute; left: 146px; top: 0; height: 64px; display: flex; align-items: center; font-family: var(--tw-sans); font-weight: 700; font-size: 48px;
+            line-height: 64px; letter-spacing: -0.005em; color: var(--tw-ivory); white-space: nowrap; opacity: 0; }
+      .arw { display: block; width: 58px; height: 30px; margin: 0 16px; overflow: visible; }
+      #badgeRow { position: absolute; left: 0; right: 0; top: 742px; height: 64px; display: flex; justify-content: center; }
+      #badge { position: relative; width: 640px; height: 64px; display: flex; align-items: center; justify-content: center; opacity: 0;
+               border-radius: 32px; background: linear-gradient(180deg, rgba(232, 196, 120, 0.13) 0%, rgba(232, 196, 120, 0.05) 100%);
+               box-shadow: 0 0 26px rgba(232, 196, 120, 0.18); }
+      #badgeLine { position: absolute; left: 0; top: 0; width: 640px; height: 64px; overflow: visible; }
+      #badgeTx { position: relative; font-family: var(--tw-sans); font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: 0.08em; margin-right: -0.08em;
+                 color: var(--tw-ivory); white-space: nowrap; }
+
+      /* lens streak on the diamond's lock */
+      #streak { position: absolute; left: 0; top: 0; width: 1080px; height: 40px; opacity: 0; pointer-events: none; }
+      #streak i { position: absolute; left: 0; width: 1080px; }
+      #streak .core { top: 19px; height: 2px; filter: blur(0.6px); background: linear-gradient(90deg, rgba(255, 238, 205, 0) 12%, rgba(255, 244, 222, 0.24) 32%, rgba(255, 246, 228, 0.85) 50%, rgba(255, 244, 222, 0.24) 68%, rgba(255, 238, 205, 0) 88%); }
+      #streak .haze { top: 4px; height: 32px; filter: blur(10px); background: linear-gradient(90deg, rgba(232, 196, 120, 0) 22%, rgba(232, 196, 120, 0.32) 50%, rgba(232, 196, 120, 0) 78%); }
+    </style>
   </head>
   <body style="margin:0;background:#000">
-    <!-- T0 = this scene's global start (reel seconds) = startFrame / 30. DUR = frames / 30. -->
-    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.1" data-width="1080" data-height="1920">
-      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.1" data-track-index="0">
+    <!-- T0 = 864/30 = 28.800000, DUR = 185/30 = 6.166667 -->
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="6.166667" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="6.166667" data-track-index="0">
+        <!-- shared gradients for the small SVGs -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+          <defs>
+            <linearGradient id="gGoldV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8" /><stop offset="0.4" stop-color="#ecd08e" /><stop offset="0.7" stop-color="#cba25a" /><stop offset="1" stop-color="#a57f3a" /></linearGradient>
+            <linearGradient id="gGoldFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf" /><stop offset="0.45" stop-color="#f0d38e" /><stop offset="1" stop-color="#c49a50" /></linearGradient>
+            <linearGradient id="gEdge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="900" y2="840">
+              <stop offset="0" stop-color="#fbefc8" stop-opacity="0.95" /><stop offset="0.22" stop-color="#e8cb86" stop-opacity="0.75" /><stop offset="0.5" stop-color="#c9a35a" stop-opacity="0.22" />
+              <stop offset="0.78" stop-color="#c9a35a" stop-opacity="0.30" /><stop offset="1" stop-color="#e8cb86" stop-opacity="0.75" />
+            </linearGradient>
+            <linearGradient id="gPin" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff4d2" /><stop offset="0.3" stop-color="#f0d38e" /><stop offset="0.62" stop-color="#c79c52" /><stop offset="1" stop-color="#8e6729" /></linearGradient>
+          </defs>
+        </svg>
         <div id="ringwrap" class="why-layer"></div>
-        <div class="why-kicker"><span class="n why-gold">01</span><span class="w">Low tax</span></div>
-        <div class="why-head" id="head">Corporate tax</div>
-        <div class="why-num why-gold" id="num">17%</div>
-        <div class="why-label" id="label">Flat corporate tax rate</div>
-        <div class="why-foot" id="foot">Source: IRAS</div>
+        <svg id="ov" class="L" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="chipRow">
+          <div id="chip">
+            <svg id="chipPin" viewBox="0 0 26 35" xmlns="http://www.w3.org/2000/svg">
+              <path fill="url(#gPin)" fill-rule="evenodd" d="M13 0C5.8 0 0 5.7 0 12.8C0 21.8 13 35 13 35S26 21.8 26 12.8C26 5.7 20.2 0 13 0ZM13 7.3L18.4 12.9L13 19.2L7.6 12.9Z" />
+            </svg>
+            <span id="chipTx" data-layout-allow-occlusion>NOW IN <span class="g2" data-layout-allow-occlusion>SINGAPORE</span></span>
+          </div>
+        </div>
+        <svg id="chipFx" class="L" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="cardP" class="L">
+          <div id="card">
+            <div id="cardBg"></div>
+            <svg id="cardEdge" viewBox="0 0 900 840" xmlns="http://www.w3.org/2000/svg">
+              <rect x="1" y="1" width="898" height="838" rx="35" fill="none" stroke="url(#gEdge)" stroke-width="2" />
+              <rect id="edgeRun" x="1" y="1" width="898" height="838" rx="35" fill="none" stroke="#fff3d6" stroke-width="2.4" stroke-linecap="round" opacity="0" style="filter: drop-shadow(0 0 5px rgba(255, 226, 160, 0.95)) drop-shadow(0 0 12px rgba(232, 196, 120, 0.7))" />
+            </svg>
+            <div id="ctitle"><span id="ctitleTx" class="g2" data-layout-allow-occlusion>WE SET YOU UP, END TO END</span></div>
+            <div id="crule" class="tw-hairline"></div>
+            <div id="rows"></div>
+            <div id="badgeRow">
+              <div id="badge">
+                <svg id="badgeLine" viewBox="0 0 640 64" xmlns="http://www.w3.org/2000/svg">
+                  <rect id="badgeRect" x="1.5" y="1.5" width="637" height="61" rx="30.5" fill="none" stroke="url(#gGoldV)" stroke-width="2.5" />
+                  <rect id="badgeRun" x="1.5" y="1.5" width="637" height="61" rx="30.5" fill="none" stroke="#fff3d6" stroke-width="2.4" stroke-linecap="round" opacity="0" style="filter: drop-shadow(0 0 4px rgba(255, 226, 160, 0.95))" />
+                </svg>
+                <span id="badgeTx" data-layout-allow-occlusion><span id="b30" class="g2" data-layout-allow-occlusion>30+</span> IN-HOUSE SPECIALISTS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <svg id="mk" class="L" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="ovTop" class="L" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="head">
+          <div class="hl" id="hl1"><span class="hi" id="hi1" data-layout-allow-occlusion>READY TO SET UP</span></div>
+          <div class="hl" id="hl2"><span class="hi" id="hi2" data-layout-allow-occlusion>IN <span id="hGold" class="g2" data-layout-allow-occlusion>SINGAPORE?</span></span></div>
+        </div>
+        <div id="wm" class="L">
+          <div id="wmShade" class="L"><div id="wmTx"></div></div>
+          <div id="wmCs" data-layout-allow-overflow></div>
+        </div>
+        <div id="streak" data-layout-allow-occlusion><i class="haze"></i><i class="core"></i></div>
+        <canvas id="fxFront" class="L" width="1080" height="1920" data-layout-ignore></canvas>
       </div>
     </div>
     <script>
-      var T0 = 8.2333, DUR = 4.1;
-      whyBG.mount(document.getElementById("stage"));
-      document.getElementById("ringwrap").innerHTML = whyRing.markup({ id: "ring" });
-      var tl = gsap.timeline({ paused: true });
-      whyBG.drive(tl, T0, DUR);
-      var gp = { p: 0 };
-      tl.to("#ring-track", { attr: { opacity: 1 }, duration: 0.3 }, 0);
-      tl.to(gp, { p: 0.17, duration: 1.0, ease: "power3.out", onUpdate: function () { whyRing.setGauge("ring", gp.p); } }, 0.05);
-      tl.fromTo("#num", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.05);
-      window.__timelines = window.__timelines || {};
-      window.__timelines["main"] = tl;
-      tl.seek(0);
+      (function () {
+        var T0 = 28.8, DUR = 6.166667;
+        var SVGNS = "http://www.w3.org/2000/svg";
+
+        // ---------- helpers (deterministic) ----------
+        function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        function lerp(a, b, p) { return a + (b - a) * p; }
+        var e = {
+          p2o: gsap.parseEase("power2.out"), p3o: gsap.parseEase("power3.out"), p4o: gsap.parseEase("power4.out"),
+          p2i: gsap.parseEase("power2.in"), p3i: gsap.parseEase("power3.in"), p4i: gsap.parseEase("power4.in"),
+          p2io: gsap.parseEase("power2.inOut"), p3io: gsap.parseEase("power3.inOut"), p4io: gsap.parseEase("power4.inOut"),
+          xo: gsap.parseEase("expo.out"), xi: gsap.parseEase("expo.in"), sine: gsap.parseEase("sine.inOut"),
+          b17: gsap.parseEase("back.out(1.7)"), b24: gsap.parseEase("back.out(2.4)"), b3: gsap.parseEase("back.out(3)")
+        };
+        function seg(t, t0, d, f) { var p = clamp((t - t0) / d, 0, 1); return f ? f(p) : p; }
+        function bump(t, t0, up, down) { if (t <= t0) return 0; if (t < t0 + up) return e.p2o((t - t0) / up); return 1 - e.p2io(clamp((t - t0 - up) / down, 0, 1)); }
+        function el(tag, attrs, parent) { var n = document.createElementNS(SVGNS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+        function f2(v) { return (+v).toFixed(2); }
+        function f3(v) { return (+v).toFixed(3); }
+
+        // ---------- beats (local seconds) ----------
+        var LOCK = 0.505, SNARE1 = 1.019, B4 = 1.533, DOWN2 = 2.047, ROWS = [2.561, 3.075, 3.590, 4.104, 4.618], SNARE3 = 5.132, B4L = 5.646;
+
+        // ---------- shared background + THE RING (handoff state at t = 0) ----------
+        var stage = document.getElementById("stage");
+        whyBG.mount(stage);
+        document.getElementById("ringwrap").innerHTML = whyRing.markup({ id: "ring" });
+        var rThin = document.getElementById("ring-thin"), rGlow = document.getElementById("ring-thinglow");
+        var GLOW_STROKE0 = rGlow.getAttribute("stroke");
+
+        // ---------- overlay (behind the mark): halo, comet, shockwave ----------
+        var ov = document.getElementById("ov"), od = el("defs", {}, ov);
+        var hg = el("radialGradient", { id: "gHalo" }, od);
+        [[0, "rgba(250,232,186,0.34)"], [0.32, "rgba(236,204,136,0.17)"], [0.62, "rgba(58,79,214,0.10)"], [1, "rgba(58,79,214,0)"]].forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1] }, hg); });
+        var halo = el("circle", { cx: 540, cy: 862, r: 420, fill: "url(#gHalo)", opacity: 0 }, ov);
+        var cf = el("filter", { id: "cometBlur", x: "-20%", y: "-20%", width: "140%", height: "140%" }, od); el("feGaussianBlur", { stdDeviation: "3" }, cf);
+        var comets = [
+          { len: 0.34, w: 10, col: "rgba(232,196,120,0.35)", filt: true },
+          { len: 0.15, w: 6, col: "rgba(246,222,162,0.85)", filt: false },
+          { len: 0.045, w: 7, col: "#fffaf0", filt: false }
+        ].map(function (c) {
+          var n = el("circle", { cx: 540, cy: 880, r: 300, fill: "none", stroke: c.col, "stroke-width": c.w, "stroke-linecap": "round", opacity: 0 }, ov);
+          if (c.filt) n.setAttribute("filter", "url(#cometBlur)");
+          c.n = n; return c;
+        });
+        var shock = el("circle", { cx: 540, cy: 862, r: 286, fill: "none", stroke: "#f6e3b0", "stroke-width": 3, opacity: 0 }, ov);
+        var shockGlow = el("circle", { cx: 540, cy: 862, r: 286, fill: "none", stroke: "rgba(232,196,120,0.5)", "stroke-width": 16, filter: "url(#cometBlur)", opacity: 0 }, ov);
+
+        // ---------- the TW mark: built in mark units, placed with one uniform scale (never stretched) ----------
+        var mk = document.getElementById("mk"), md = el("defs", {}, mk);
+        var METAL = [[0, "#9d7835"], [0.12, "#d6b066"], [0.24, "#f4e0a4"], [0.31, "#fff6da"], [0.39, "#efd18b"], [0.53, "#c99e55"],
+                     [0.64, "#98712f"], [0.74, "#b98f47"], [0.86, "#e6c983"], [1, "#f7e4ac"]];
+        function metalGrad(id) {
+          var g = el("linearGradient", { id: id, gradientUnits: "userSpaceOnUse", x1: -70, y1: -25, x2: 1095, y2: 1185 }, md);
+          METAL.forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1] }, g); }); return g;
+        }
+        var gT = metalGrad("gmT"), gW = metalGrad("gmW"), gD = metalGrad("gmD");
+        function blurF(id) { var f = el("filter", { id: id, x: "-30%", y: "-90%", width: "160%", height: "280%" }, md); return el("feGaussianBlur", { stdDeviation: "0 0" }, f); }
+        var fbT = blurF("fbT"), fbW = blurF("fbW");
+        var fAll = el("filter", { id: "fbAll", x: "-30%", y: "-30%", width: "160%", height: "160%" }, md), fbAll = el("feGaussianBlur", { stdDeviation: "0" }, fAll);
+        var bev = el("filter", { id: "bev", filterUnits: "userSpaceOnUse", x: -120, y: -1250, width: 1240, height: 3600, "color-interpolation-filters": "sRGB" }, md);
+        el("feGaussianBlur", { in: "SourceAlpha", stdDeviation: "5.8", result: "b" }, bev);
+        var spc = el("feSpecularLighting", { in: "b", surfaceScale: "3", specularConstant: "1.05", specularExponent: "20", "lighting-color": "#fff3d4", result: "s" }, bev);
+        el("feDistantLight", { azimuth: "235", elevation: "40" }, spc);
+        el("feComposite", { in: "s", in2: "SourceAlpha", operator: "in", result: "si" }, bev);
+        el("feComposite", { in: "SourceGraphic", in2: "si", operator: "arithmetic", k1: "0", k2: "1", k3: "0.75", k4: "0" }, bev);
+        var fRim = el("filter", { id: "rimBlur", filterUnits: "userSpaceOnUse", x: -700, y: -700, width: 2400, height: 2520 }, md); el("feGaussianBlur", { stdDeviation: "74" }, fRim);
+        var fWarm = el("filter", { id: "warmBlur", filterUnits: "userSpaceOnUse", x: -700, y: -700, width: 2400, height: 2520 }, md); el("feGaussianBlur", { stdDeviation: "36" }, fWarm);
+        var clipRing = el("clipPath", { id: "clipRing", clipPathUnits: "userSpaceOnUse" }, md);
+        var clipCirc = el("circle", { cx: 500, cy: 557.05, r: 800 }, clipRing);
+        var clipM = el("clipPath", { id: "clipM" }, md);
+        [TW_PATHS.t, TW_PATHS.w, TW_PATHS.diamond].forEach(function (d) { el("path", { d: d }, clipM); });
+        var shG = el("linearGradient", { id: "gSheen", gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 660, y2: 0 }, md);
+        [[0, "rgba(255,250,236,0)"], [0.28, "rgba(255,248,228,0.1)"], [0.44, "rgba(255,250,236,0.62)"], [0.5, "rgba(255,253,246,0.98)"], [0.56, "rgba(255,250,236,0.62)"], [0.72, "rgba(255,248,228,0.1)"], [1, "rgba(255,250,236,0)"]]
+          .forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1] }, shG); });
+
+        var root = el("g", {}, mk);
+        var rim = el("g", { opacity: 0, filter: "url(#rimBlur)" }, root);
+        [TW_PATHS.t, TW_PATHS.w, TW_PATHS.diamond].forEach(function (d) { el("path", { d: d, fill: "#3a4fd6", stroke: "#3a4fd6", "stroke-width": 60, "stroke-linejoin": "round" }, rim); });
+        var warm = el("g", { opacity: 0, filter: "url(#warmBlur)" }, root);
+        [TW_PATHS.t, TW_PATHS.w, TW_PATHS.diamond].forEach(function (d) { el("path", { d: d, fill: "#e8c478" }, warm); });
+        var bodyW = el("g", {}, root);
+        var body = el("g", { filter: "url(#bev)" }, bodyW);
+        var pT = el("g", { opacity: 0 }, body), pTb = el("g", {}, pT); el("path", { d: TW_PATHS.t, fill: "url(#gmT)" }, pTb);
+        var pW = el("g", { opacity: 0 }, body), pWb = el("g", {}, pW); el("path", { d: TW_PATHS.w, fill: "url(#gmW)" }, pWb);
+        var pD = el("g", { opacity: 0 }, body); el("path", { d: TW_PATHS.diamond, fill: "url(#gmD)" }, pD);
+        var flashes = [el("path", { d: TW_PATHS.t, fill: "#fff4da", opacity: 0 }, pTb), el("path", { d: TW_PATHS.w, fill: "#fff4da", opacity: 0 }, pWb), el("path", { d: TW_PATHS.diamond, fill: "#fff4da", opacity: 0 }, pD)];
+        var fxg = el("g", { "clip-path": "url(#clipM)" }, root);
+        var sheen = el("rect", { x: -100, y: -100, width: 1200, height: 1320, fill: "url(#gSheen)", opacity: 0, style: "mix-blend-mode: screen" }, fxg);
+
+        // glint star (screen space, above the mark)
+        var ovTop = document.getElementById("ovTop"), otd = el("defs", {}, ovTop);
+        var glG = el("radialGradient", { id: "gGlint" }, otd);
+        [[0, "#ffffff"], [0.35, "#fff3d2"], [1, "rgba(243,226,174,0)"]].forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1] }, glG); });
+        var glint = el("g", { opacity: 0 }, ovTop);
+        el("circle", { r: 18, fill: "url(#gGlint)", opacity: 0.95 }, glint);
+        el("path", { d: "M0,-58 L4.6,-4.6 L58,0 L4.6,4.6 L0,58 L-4.6,4.6 L-58,0 L-4.6,-4.6 Z", fill: "#fffaf0" }, glint);
+        el("path", { d: "M0,-24 L2.2,-2.2 L24,0 L2.2,2.2 L0,24 L-2.2,2.2 L-24,0 L-2.2,-2.2 Z", fill: "#fffaf0", transform: "rotate(45)" }, glint);
+
+        // mark placement: big (in the ring) -> compact header lockup
+        var K0 = 0.38, CX0 = 540, CY0 = 862;
+        var K1 = 0.12, CX1 = 347, CY1 = 400;
+        var FLY0 = 2.02, FLYD = 0.56;
+        function flyP(t) { return seg(t, FLY0, FLYD, e.p4o); }
+        function exitP(t) { return seg(t, 5.74, 0.34, e.p3i); }          // the header lifts away in the whip
+        function markPlace(t) {
+          var f = flyP(t);
+          var push = 1 + 0.03 * seg(t, 0.5, 1.5, e.sine);                  // a slow push on the big mark
+          var k = K0 * push * Math.pow(K1 / (K0 * push), f);
+          var x = lerp(CX0, CX1, f) - 40 * Math.sin(Math.PI * f), y = lerp(CY0, CY1, f);
+          var ex = exitP(t);
+          y -= 330 * ex; k *= 1 + 0.25 * ex;
+          return { k: k, x: x, y: y };
+        }
+
+        // ---------- the head ----------
+        var HL = [
+          { box: document.getElementById("hl1"), tx: document.getElementById("hi1"), tin: 0.05, tout: 1.84 },
+          { box: document.getElementById("hl2"), tx: document.getElementById("hi2"), tin: 0.13, tout: 1.87 }
+        ];
+        var hGold = document.getElementById("hGold");
+
+        // ---------- the wordmark ----------
+        var wm = document.getElementById("wm"), wmTx = document.getElementById("wmTx"), wmCs = document.getElementById("wmCs");
+        var txL = [], csL = [];
+        "TAXWISE".split("").forEach(function (c) { var m = document.createElement("span"); m.className = "m"; m.setAttribute("data-layout-allow-overflow", ""); var l = document.createElement("span"); l.className = "l"; l.textContent = c; l.setAttribute("data-layout-allow-occlusion", ""); m.appendChild(l); wmTx.appendChild(m); txL.push(l); });
+        "CONSULTANTS".split("").forEach(function (c) { var l = document.createElement("span"); l.className = "c tw-gold-text"; l.textContent = c; l.setAttribute("data-layout-allow-occlusion", ""); wmCs.appendChild(l); csL.push(l); });
+        var WM_CX0 = 540, WM_CY0 = 1185, WM_X1 = 617, WM_Y1 = 400, WM_S1 = 0.762;
+
+        // ---------- the chip ----------
+        var chip = document.getElementById("chip"), chipPin = document.getElementById("chipPin");
+        var chipFx = document.getElementById("chipFx");
+        var pulses = [SNARE1, B4 - 0.02].map(function (t0) { return { t0: t0, n: el("rect", { fill: "none", stroke: "#f3e2ae", "stroke-width": 2.5, opacity: 0 }, chipFx) }; });
+        var CHIP = { cx: 540, cy: 1322, w: 604, h: 66 };
+
+        // ---------- the card and its rows ----------
+        var card = document.getElementById("card"), ctitle = document.getElementById("ctitle"), ctitleTx = document.getElementById("ctitleTx");
+        var crule = document.getElementById("crule"), edgeRun = document.getElementById("edgeRun");
+        var EDGE_LEN = 2 * (898 - 70) + 2 * (838 - 70) + 2 * Math.PI * 35;
+        var ITEMS = ["Company incorporation", "Accounting &amp; payroll", "Tax &amp; GST filing", "Compliance",
+          'India<svg class="arw" viewBox="0 0 58 30" xmlns="http://www.w3.org/2000/svg"><path d="M5 15H53M14 6L5 15L14 24M44 6L53 15L44 24" fill="none" stroke="url(#gGoldV)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Singapore advisory'];
+        var CK_R = 28, CK_C = 2 * Math.PI * CK_R, CK_L = 33.5;
+        var rowsEl = document.getElementById("rows"), rows = [];
+        ITEMS.forEach(function (txt, i) {
+          var r = document.createElement("div"); r.className = "row"; r.style.top = (160 + 122 * i - 32) + "px";
+          r.innerHTML =
+            '<div class="rowHi"></div><div class="ckw"><div class="ckglow" data-layout-allow-overflow></div>' +
+            '<svg class="ck" viewBox="-34 -34 68 68" xmlns="http://www.w3.org/2000/svg">' +
+              '<circle class="ckfill" r="' + CK_R + '" fill="url(#gGoldFill)" opacity="0"/>' +
+              '<circle class="ckring" r="' + CK_R + '" fill="none" stroke="url(#gGoldV)" stroke-width="4.2" transform="rotate(-90)" stroke-dasharray="' + CK_C.toFixed(2) + ' ' + CK_C.toFixed(2) + '" stroke-dashoffset="' + CK_C.toFixed(2) + '"/>' +
+              '<path class="cktick" d="M-12 1L-3.5 9.5L12.5 -7.5" fill="none" stroke="url(#gGoldV)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + CK_L + ' ' + CK_L + '" stroke-dashoffset="' + CK_L + '"/>' +
+              '<path class="cktick2" d="M-12 1L-3.5 9.5L12.5 -7.5" fill="none" stroke="#0b1734" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
+            '</svg></div>' +
+            '<div class="rt" data-layout-allow-occlusion>' + txt + '</div>';
+          rowsEl.appendChild(r);
+          rows.push({ b: ROWS[i], hi: r.querySelector(".rowHi"), wrap: r.querySelector(".ckw"), glow: r.querySelector(".ckglow"), svg: r.querySelector(".ck"),
+                      fill: r.querySelector(".ckfill"), ring: r.querySelector(".ckring"), tick: r.querySelector(".cktick"), tick2: r.querySelector(".cktick2"), tx: r.querySelector(".rt") });
+        });
+        var badge = document.getElementById("badge"), badgeRun = document.getElementById("badgeRun"), b30 = document.getElementById("b30");
+        var BADGE_LEN = 2 * (637 - 61) + Math.PI * 61;
+
+        // ---------- front FX: sparks thrown off the card by the whip ----------
+        var fxc = document.getElementById("fxFront").getContext("2d");
+        function sprite(r, core) {
+          var c = document.createElement("canvas"); c.width = c.height = r * 2; var g = c.getContext("2d");
+          var gr = g.createRadialGradient(r, r, 0, r, r, r);
+          gr.addColorStop(0, "rgba(255,246,222,1)"); gr.addColorStop(core, "rgba(243,222,170,0.85)"); gr.addColorStop(1, "rgba(232,196,120,0)");
+          g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return c;
+        }
+        var sprDot = sprite(16, 0.22);
+        // SHARED WITH why_end (identical code): the whip's sparks are a pure function of REEL time, so they carry across the cut
+        function whipSparks(ctx, tg) {
+          var R = mulberry32(34750);
+          ctx.globalCompositeOperation = "lighter";
+          for (var i = 0; i < 20; i++) {
+            var te = 34.74 + R() * 0.09;
+            var ang = R() * 6.2832, rr = R();
+            var ox = 540 + Math.cos(ang) * (330 + rr * 170), oy = 990 + Math.sin(ang) * (360 + rr * 170);
+            var dir = ang + (R() - 0.5) * 0.7, v = 240 + R() * 640, k = 2.3 + R() * 1.4, life = 0.75 + R() * 0.5, sz = 1.1 + R() * 2.3, ph = R() * 6.2832;
+            var tau = tg - te;
+            if (tau <= 0 || tau > life) continue;
+            var d = v / k * (1 - Math.exp(-k * tau));
+            var x = ox + Math.cos(dir) * d, y = oy + Math.sin(dir) * d - 16 * tau;
+            var a = Math.min(1, tau / 0.035) * Math.pow(1 - tau / life, 1.5) * (0.72 + 0.28 * Math.sin(tg * 19 + ph));
+            if (a < 0.004) continue;
+            var s = sz * 4.4;
+            ctx.globalAlpha = a; ctx.drawImage(sprDot, x - s, y - s, s * 2, s * 2);
+            ctx.globalAlpha = a * 0.22; ctx.drawImage(sprDot, x - s * 3, y - s * 3, s * 6, s * 6);
+          }
+          ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+        }
+
+        var streak = document.getElementById("streak");
+
+        // ================= per-frame render (pure function of local time t) =================
+        function drawRing(t) {
+          var tg = seg(t, 0.05, 0.45, e.p3io);                                  // the ring tightens round the mark
+          var r = lerp(300, 286, tg), cy = lerp(880, 862, tg);
+          var lock = bump(t, LOCK - 0.03, 0.035, 0.32);
+          var dis = seg(t, LOCK + 0.02, 0.36, e.p2io);                           // ...and dissolves into the halo
+          if (t <= 0.05) {                                                      // exactly the handoff state
+            rThin.setAttribute("r", "300"); rThin.setAttribute("cy", "880"); rThin.setAttribute("stroke-width", "4"); rThin.removeAttribute("opacity");
+            rGlow.setAttribute("r", "300"); rGlow.setAttribute("cy", "880"); rGlow.setAttribute("stroke-width", "10"); rGlow.removeAttribute("opacity");
+            rGlow.setAttribute("stroke", GLOW_STROKE0);
+          } else {
+            rThin.setAttribute("r", f2(r)); rThin.setAttribute("cy", f2(cy));
+            rThin.setAttribute("stroke-width", f2(4 + 1.6 * tg + 1.6 * lock));
+            rThin.setAttribute("opacity", f3(1 - dis));
+            rThin.setAttribute("r", f2(r + 6 * seg(t, LOCK, 0.5, e.p2o)));
+            rGlow.setAttribute("r", f2(r + 16 * seg(t, LOCK, 0.6, e.p2o))); rGlow.setAttribute("cy", f2(cy));
+            rGlow.setAttribute("stroke-width", f2(10 + 8 * tg + 10 * lock + 14 * seg(t, LOCK, 0.6, e.p2o)));
+            rGlow.setAttribute("stroke", "rgba(240,210,146," + f3(0.55 + 0.3 * tg) + ")");
+            rGlow.setAttribute("opacity", f3(1 - seg(t, LOCK + 0.04, 0.42, e.p2io)));
+          }
+          // the comet: a hot spark chases round the ring, 12 o'clock clockwise, 1.5 turns, reaching 6 o'clock on the lock
+          var cp = seg(t, 0.07, LOCK - 0.07, e.p2i), C = 2 * Math.PI * r;
+          var cvis = seg(t, 0.07, 0.07) * (1 - seg(t, LOCK - 0.005, 0.06));
+          var head = (0.03 + 1.47 * cp) * C, speed = 0.5 + 1.2 * cp;
+          comets.forEach(function (c, j) {
+            if (cvis <= 0) { c.n.setAttribute("opacity", "0"); return; }
+            var len = Math.min(c.len * speed, 0.6) * C;
+            c.n.setAttribute("r", f2(r)); c.n.setAttribute("cy", f2(cy));
+            c.n.setAttribute("transform", "rotate(-90 540 " + f2(cy) + ")");
+            c.n.setAttribute("stroke-dasharray", f2(len) + " " + f2(C - len));
+            c.n.setAttribute("stroke-dashoffset", f2(-(head - len)));
+            c.n.setAttribute("opacity", f3(cvis));
+          });
+          // the lock's shockwave
+          var sw = seg(t, LOCK - 0.03, 0.55, e.p2o);
+          if (sw > 0 && sw < 1) {
+            shock.setAttribute("r", f2(286 + 190 * sw)); shock.setAttribute("stroke-width", f2(3.2 - 2.4 * sw)); shock.setAttribute("opacity", f3(0.9 * Math.pow(1 - sw, 1.5)));
+            shockGlow.setAttribute("r", f2(286 + 190 * sw)); shockGlow.setAttribute("opacity", f3(0.8 * Math.pow(1 - sw, 2)));
+          } else { shock.setAttribute("opacity", "0"); shockGlow.setAttribute("opacity", "0"); }
+        }
+
+        function setBlur(node, group, v) {
+          if (v < 0.25) group.removeAttribute("filter");
+          else { node.setAttribute("stdDeviation", "0 " + v.toFixed(2)); group.setAttribute("filter", "url(#" + node.parentNode.id + ")"); }
+        }
+        var T_IN = 0.25, W_IN = 0.35, MOVE = 0.34, DROP = 1000;               // mark units (380 px)
+        function yT(t) { return -DROP * (1 - seg(t, T_IN, MOVE, e.p4o)); }
+        function yW(t) { return DROP * (1 - seg(t, W_IN, MOVE, e.p4o)); }
+
+        function drawMark(t) {
+          var P = markPlace(t), P0 = markPlace(t - 1 / 30), k = P.k;
+          root.setAttribute("transform", "translate(" + f2(P.x - 500 * k) + " " + f2(P.y - 557.05 * k) + ") scale(" + k.toFixed(5) + ")");
+          // flight blur (isotropic, from the screen-space speed)
+          var vpx = Math.sqrt((P.x - P0.x) * (P.x - P0.x) + (P.y - P0.y) * (P.y - P0.y));
+          var bl = Math.min(9, vpx * 0.16) + 10 * seg(t, 5.8, 0.25, e.p2i);
+          if (bl < 0.3) bodyW.removeAttribute("filter"); else { fbAll.setAttribute("stdDeviation", (bl / k).toFixed(2)); bodyW.setAttribute("filter", "url(#fbAll)"); }
+          mk.style.opacity = f3(1 - seg(t, 5.9, 0.16, e.p2i));
+          // assembly: T drops, W rises, diamond pops on the lock
+          var ty = yT(t), wy = yW(t);
+          if (t < 0.66) {                                                       // the parts come in through the ring
+            var rg = seg(t, 0.05, 0.45, e.p3io), rr = lerp(300, 286, rg), rcy = lerp(880, 862, rg);
+            clipCirc.setAttribute("cy", f2(557.05 + (rcy - P.y) / k)); clipCirc.setAttribute("r", f2((rr - 1.5) / k));
+            body.setAttribute("clip-path", "url(#clipRing)");
+          } else body.removeAttribute("clip-path");
+          pT.setAttribute("transform", "translate(0 " + f2(ty) + ")");
+          pW.setAttribute("transform", "translate(0 " + f2(wy) + ")");
+          pT.setAttribute("opacity", f3(seg(t, T_IN, 0.05)));
+          pW.setAttribute("opacity", f3(seg(t, W_IN, 0.05)));
+          var rot = "rotate(" + f2(-4 + 8 * seg(t, 0.5, 5.0, e.sine)) + " 500 557)";   // the light field turns: the metal shimmers
+          gT.setAttribute("gradientTransform", "translate(0 " + f2(-ty) + ") " + rot);
+          gW.setAttribute("gradientTransform", "translate(0 " + f2(-wy) + ") " + rot);
+          gD.setAttribute("gradientTransform", rot);
+          setBlur(fbT, pTb, Math.min(40, Math.abs(ty - yT(t - 1 / 30)) * 0.3));
+          setBlur(fbW, pWb, Math.min(40, Math.abs(wy - yW(t - 1 / 30)) * 0.3));
+          var d0 = LOCK - 0.1;
+          var ds = seg(t, d0, 0.32, e.b3);
+          var dy = -40 * (1 - seg(t, d0, 0.16, e.p3o));
+          pD.setAttribute("opacity", f3(seg(t, d0, 0.04)));
+          pD.setAttribute("transform", "translate(500 " + f2(995 + dy) + ") scale(" + Math.max(0.001, ds).toFixed(4) + ") translate(-500 -995)");
+          // lock: a breath of light through the metal; the blue rim and a warm aura bloom in behind
+          var flv = 0.42 * bump(t, LOCK - 0.04, 0.05, 0.36) + 0.30 * bump(t, FLY0 + FLYD - 0.12, 0.05, 0.3);
+          flashes.forEach(function (n) { n.setAttribute("opacity", f3(flv)); });
+          var breathe = 0.5 + 0.5 * Math.sin((t - 1.0) * 2.6);
+          rim.setAttribute("opacity", f3((0.55 + 0.1 * breathe) * seg(t, LOCK - 0.05, 0.7, e.p2o)));
+          warm.setAttribute("opacity", f3((0.2 + 0.06 * breathe) * seg(t, LOCK - 0.05, 0.6, e.p2o) + 0.34 * bump(t, LOCK - 0.04, 0.07, 0.5)));
+          // the shine (1.30) across the big mark; a small one when the header lands
+          var sp1 = seg(t, 1.28, 0.62, e.p2io), sp2 = seg(t, 2.42, 0.5, e.p2io);
+          var sp = sp1 > 0 && sp1 < 1 ? sp1 : (sp2 > 0 && sp2 < 1 ? sp2 : -1);
+          sheen.setAttribute("opacity", sp >= 0 ? "1" : "0");
+          if (sp >= 0) shG.setAttribute("gradientTransform", "rotate(22 500 557) translate(" + f2(lerp(-760, 1180, sp)) + " 0)");
+          // the glint on the diamond, and the streak
+          var dsx = P.x, dsy = P.y + (995 - 557.05) * k;
+          var g = bump(t, LOCK - 0.03, 0.06, 0.3);
+          glint.setAttribute("opacity", f3(g));
+          glint.setAttribute("transform", "translate(" + f2(dsx + 10 * k / K0) + " " + f2(dsy - 8 * k / K0) + ") rotate(" + f2(45 * seg(t, LOCK, 0.4)) + ") scale(" + f3((0.25 + 0.85 * g) * k / K0) + ")");
+          var st = bump(t, LOCK - 0.03, 0.05, 0.3);
+          streak.style.opacity = f3(st);
+          streak.style.transform = "translate(0px," + f2(dsy - 20) + "px) scaleX(" + f3(0.2 + 0.9 * seg(t, LOCK - 0.03, 0.25, e.p2o)) + ")";
+          // halo behind the mark (the dissolved ring), breathing; it follows the mark
+          var hv = seg(t, LOCK - 0.08, 0.6, e.p2o);
+          halo.setAttribute("cx", f2(P.x)); halo.setAttribute("cy", f2(P.y)); halo.setAttribute("r", f2(420 * k / K0));
+          halo.setAttribute("opacity", f3(hv * (0.85 + 0.15 * breathe) * (1 - 0.45 * flyP(t)) * (1 - seg(t, 5.8, 0.25))));
+          return P;
+        }
+
+        function drawHead(t) {
+          HL.forEach(function (L) {
+            var pin = seg(t, L.tin, 0.42, e.p4o), pout = seg(t, L.tout, 0.16, e.p3i);
+            if (t < L.tin || pout >= 1) { L.tx.style.opacity = "0"; return; }
+            L.tx.style.opacity = "1";
+            var y = 110 * (1 - pin) - 115 * pout;
+            var b = 7 * (1 - seg(t, L.tin, 0.24, e.p2o)) + 7 * pout;
+            L.tx.style.transform = "translateY(" + f2(y) + "%)";
+            L.tx.style.filter = b > 0.05 ? "blur(" + f2(b) + "px)" : "none";
+            L.box.style.clipPath = pin < 1 ? "inset(-60px -80px 0px -80px)" : (pout > 0 ? "inset(0px -80px -60px -80px)" : "none");
+          });
+          // a light sweep across SINGAPORE?
+          var s = seg(t, 0.62, 0.55, e.p2io);
+          hGold.style.backgroundPosition = (s > 0 && s < 1 ? f2(lerp(-380, 520, s)) : "-2000") + "px 0px, 0px 0px";
+        }
+
+        function drawWordmark(t) {
+          for (var i = 0; i < txL.length; i++) {
+            var p = seg(t, 0.97 + i * 0.032, 0.55, e.p4o);
+            txL[i].style.transform = "translateY(" + f2(108 * (1 - p)) + "%)";
+            var b = 6 * (1 - p);
+            txL[i].style.filter = b > 0.05 ? "blur(" + f2(b) + "px)" : "none";
+          }
+          var cs = seg(t, 1.08, 0.4, e.p2o);
+          var fcs = seg(t, 2.04, 0.56, e.p4o);
+          wmCs.style.opacity = f3(cs);
+          wmCs.style.transform = fcs > 0 ? "translateY(" + f2(-8 * fcs) + "px) scale(" + f3(lerp(1, 28 / (30 * WM_S1), fcs)) + ")" : "none";
+          wmCs.style.filter = cs < 1 ? "blur(" + f2(6 * (1 - cs)) + "px)" : "none";
+          var cx = 1 - seg(t, 1.08, 0.75, e.p3o);
+          for (var j = 0; j < csL.length; j++) csL[j].style.transform = "translateX(" + f2((j - 5) * 15 * cx) + "px)";
+          // fly into the header lockup, then lift away in the whip
+          var f = seg(t, 2.04, 0.56, e.p4o), fx = seg(t, 2.02, 0.45, e.p4o), ex = exitP(t);
+          var x = lerp(WM_CX0, WM_X1, fx) - WM_CX0 + 70 * Math.sin(Math.PI * f), y = lerp(WM_CY0, WM_Y1, f) - WM_CY0;
+          var s = lerp(1, WM_S1, f) * (1 + 0.25 * ex);
+          y -= 330 * ex;
+          wm.style.transform = "translate(" + f2(x) + "px," + f2(y) + "px) scale(" + s.toFixed(4) + ")";
+          var vb = Math.min(8, 60 * (f - seg(t - 1 / 30, 2.04, 0.56, e.p4o))) + 10 * seg(t, 5.8, 0.25, e.p2i);
+          wm.style.filter = vb > 0.2 ? "blur(" + f2(vb) + "px)" : "none";
+          wm.style.opacity = f3(1 - seg(t, 5.9, 0.16, e.p2i));
+        }
+
+        function drawChip(t) {
+          var p = seg(t, SNARE1 - 0.1, 0.42, e.b24), pout = seg(t, 2.0, 0.16, e.p3i);
+          var op = seg(t, SNARE1 - 0.1, 0.07) * (1 - pout);
+          chip.style.opacity = f3(op);
+          if (op <= 0) { pulses.forEach(function (q) { q.n.setAttribute("opacity", "0"); }); return; }
+          var s = lerp(0.55, 1, p) * (1 - 0.15 * pout);
+          chip.style.transform = "translateY(" + f2(36 * pout) + "px) scale(" + f3(s) + ")";
+          var b = 8 * (1 - seg(t, SNARE1 - 0.1, 0.16, e.p2o)) + 8 * pout;
+          chip.style.filter = b > 0.05 ? "blur(" + f2(b) + "px)" : "none";
+          // the pin drops in and bounces
+          var u = seg(t, SNARE1 + 0.03, 0.1), py = t < SNARE1 + 0.13 ? -30 * (1 - e.p2i(u)) : -7 * Math.sin(Math.PI * seg(t, SNARE1 + 0.13, 0.26)) * (1 - seg(t, SNARE1 + 0.13, 0.26));
+          var sq = bump(t, SNARE1 + 0.13, 0.03, 0.2);
+          chipPin.style.opacity = f3(clamp(u * 3, 0, 1));
+          chipPin.style.transform = "translateY(" + f2(py) + "px) scale(" + f3(1 + 0.12 * sq) + "," + f3(1 - 0.14 * sq) + ")";
+          // pulse rings
+          pulses.forEach(function (q) {
+            var v = seg(t, q.t0, 0.75);
+            if (v <= 0 || v >= 1 || pout > 0) { q.n.setAttribute("opacity", "0"); return; }
+            var ee = e.p2o(v), gx = 4 + 70 * ee, gy = 4 + 34 * ee;
+            q.n.setAttribute("x", f2(CHIP.cx - CHIP.w / 2 - gx)); q.n.setAttribute("y", f2(CHIP.cy - CHIP.h / 2 - gy));
+            q.n.setAttribute("width", f2(CHIP.w + 2 * gx)); q.n.setAttribute("height", f2(CHIP.h + 2 * gy)); q.n.setAttribute("rx", f2(CHIP.h / 2 + gy));
+            q.n.setAttribute("stroke-width", f2(lerp(3, 0.8, v)));
+            q.n.setAttribute("opacity", f3(0.9 * Math.pow(1 - v, 1.4)));
+          });
+        }
+
+        function drawCard(t) {
+          var rise = seg(t, DOWN2, 0.62, e.xo);
+          var op = seg(t, DOWN2 + 0.01, 0.1);
+          if (op <= 0) { card.style.opacity = "0"; return; }
+          // the whip: tips away (5.646), then rushes past the camera
+          var tip = seg(t, B4L, 0.42, e.p2io), zoom = seg(t, 5.90, 0.235, e.p3i);
+          var dy = 980 * (1 - rise) + 40 * tip + 520 * zoom;
+          var rx = lerp(40, 0, seg(t, DOWN2, 0.8, e.b17)) + 22 * tip + 16 * zoom;
+          var push = 1 + 0.02 * seg(t, 2.6, 3.0, e.sine);
+          var s = push * (1 - 0.05 * tip) * (1 + 2.9 * zoom);
+          card.style.transform = "translate3d(0px," + f2(dy) + "px,0px) rotateX(" + f2(rx) + "deg) scale(" + s.toFixed(4) + ")";
+          var b = 9 * (1 - seg(t, DOWN2, 0.3, e.p2o)) + 26 * seg(t, 5.93, 0.18, e.p2i);
+          card.style.filter = b > 0.1 ? "blur(" + f2(b) + "px)" : "none";
+          card.style.opacity = f3(op * (1 - seg(t, 6.0, 0.115, e.p2i)));
+          // title + rule
+          var ti = seg(t, 2.24, 0.32, e.p3o);
+          ctitle.style.opacity = f3(seg(t, 2.24, 0.16));
+          ctitle.style.transform = "translateY(" + f2(16 * (1 - ti)) + "px)";
+          ctitle.style.filter = ti < 1 ? "blur(" + f2(7 * (1 - ti)) + "px)" : "none";
+          var ts = seg(t, 2.5, 0.6, e.p2io);
+          ctitleTx.style.backgroundPosition = (ts > 0 && ts < 1 ? f2(lerp(-380, 760, ts)) : "-2000") + "px 0px, 0px 0px";
+          crule.style.transform = "scaleX(" + f3(seg(t, 2.32, 0.55, e.xo)) + ")";
+          // a light runs round the card's gold edge as it lands
+          var er = seg(t, 2.30, 0.75, e.p2io);
+          if (er > 0 && er < 1) {
+            var L = 300;
+            edgeRun.setAttribute("stroke-dasharray", L + " " + f2(EDGE_LEN - L));
+            edgeRun.setAttribute("stroke-dashoffset", f2(-er * EDGE_LEN * 0.92));
+            edgeRun.setAttribute("opacity", f3(0.85 * Math.sin(Math.PI * er)));
+          } else edgeRun.setAttribute("opacity", "0");
+          // the checklist: each row lands on its beat
+          var flashAll = bump(t, SNARE3 - 0.035, 0.045, 0.5);
+          rows.forEach(function (r) {
+            var b0 = r.b;
+            var c = seg(t, b0 - 0.12, 0.24, e.p2o);
+            r.ring.setAttribute("stroke-dashoffset", f2(CK_C * (1 - c)));
+            r.ring.setAttribute("opacity", c > 0 ? "1" : "0");
+            var k = seg(t, b0 - 0.05, 0.15, e.p2o);
+            r.tick.setAttribute("stroke-dashoffset", f2(CK_L * (1 - k)));
+            r.tick.setAttribute("opacity", k > 0 ? "1" : "0");
+            var pop = c > 0 ? lerp(0.5, 1, seg(t, b0 - 0.12, 0.36, e.b3)) : 0.5;
+            var pp = pop * (1 + 0.1 * flashAll);
+            r.svg.style.transform = "scale(" + f3(pp) + ")";
+            r.fill.setAttribute("opacity", f3(0.95 * flashAll + 0.16 * seg(t, SNARE3 + 0.2, 0.3)));
+            r.tick2.setAttribute("opacity", f3(flashAll));
+            r.glow.style.opacity = f3(Math.max(0.9 * bump(t, b0 - 0.03, 0.04, 0.42), 1.0 * flashAll));
+            r.glow.style.transform = "scale(" + f3(0.6 + 0.6 * seg(t, b0 - 0.05, 0.4, e.p2o)) + ")";
+            var hs = seg(t, b0 - 0.06, 0.5, e.p2o);
+            r.hi.style.opacity = f3(hs > 0 && hs < 1 ? Math.sin(Math.PI * hs) : 0);
+            r.hi.style.transform = "translateX(" + f2(lerp(-120, 640, hs)) + "px)";
+            var tx = seg(t, b0 - 0.1, 0.45, e.xo);
+            r.tx.style.opacity = f3(seg(t, b0 - 0.1, 0.1));
+            r.tx.style.transform = "translateX(" + f2(-56 * (1 - tx)) + "px)";
+            var tb = 9 * (1 - seg(t, b0 - 0.1, 0.2, e.p2o));
+            r.tx.style.filter = tb > 0.05 ? "blur(" + f2(tb) + "px)" : "none";
+          });
+          // the badge pops on the snare
+          var bp = seg(t, SNARE3 - 0.1, 0.36, e.b24);
+          badge.style.opacity = f3(seg(t, SNARE3 - 0.1, 0.06));
+          badge.style.transform = "scale(" + f3(lerp(0.45, 1, bp)) + ")";
+          var bb = 7 * (1 - seg(t, SNARE3 - 0.1, 0.16, e.p2o));
+          badge.style.filter = bb > 0.05 ? "blur(" + f2(bb) + "px)" : "none";
+          var br = seg(t, SNARE3 + 0.04, 0.6, e.p2io);
+          if (br > 0 && br < 1) {
+            badgeRun.setAttribute("stroke-dasharray", "170 " + f2(BADGE_LEN - 170));
+            badgeRun.setAttribute("stroke-dashoffset", f2(-br * BADGE_LEN));
+            badgeRun.setAttribute("opacity", f3(0.9 * Math.sin(Math.PI * br)));
+          } else badgeRun.setAttribute("opacity", "0");
+          var bs = seg(t, SNARE3 + 0.1, 0.4, e.p2io);
+          b30.style.backgroundPosition = (bs > 0 && bs < 1 ? f2(lerp(-380, 200, bs)) : "-2000") + "px 0px, 0px 0px";
+        }
+
+        function drawFX(t) {
+          fxc.clearRect(0, 0, 1080, 1920);
+          if (t > 5.85) whipSparks(fxc, T0 + t);
+        }
+
+        function renderAll(t) { drawRing(t); drawMark(t); drawHead(t); drawWordmark(t); drawChip(t); drawCard(t); drawFX(t); }
+
+        // ---------- the timeline ----------
+        var tl = gsap.timeline({ paused: true });
+        whyBG.drive(tl, T0, DUR);
+        var drv = { t: 0 };
+        tl.to(drv, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { renderAll(drv.t); } }, 0);
+        renderAll(0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
     </script>
   </body>
 </html>

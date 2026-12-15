@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="./vendor/gsap.min.js"></script>
+    <link rel="stylesheet" href="./design/taxwise.css" />
+    <link rel="stylesheet" href="./design/why.css" />
+    <link rel="stylesheet" href="./lib/bkit.css" />
+    <script src="./design/why-bg.js"></script>
+    <script src="./design/why-ring.js"></script>
+    <script src="./lib/bkit.js"></script>
+  </head>
+  <body style="margin:0;background:#000">
+    <!-- why_tax: reel frames 247-369 (123), T0 = 8.233333, DUR = 4.1. Reason 01: the gauge rolls to 17%, drains to ~6.4%, then on toward 0. -->
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.1" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.1" data-track-index="0">
+        <div id="world" class="bk-layer">
+          <div id="Lfxb" class="bk-layer"></div>
+          <div id="Lring" class="bk-layer"></div>
+          <div id="Lfxa" class="bk-layer"></div>
+          <div id="Lnum" class="bk-layer"></div>
+          <div id="Lfxt" class="bk-layer"></div>
+          <div id="hud" class="bk-layer">
+            <div class="why-kicker bk-kicker" id="kick"><span class="n why-gold bk-kn">01</span><span class="bk-hair"></span><span class="bk-kwm"><span class="w bk-kw">Low tax</span></span></div>
+            <div class="why-head bk-head" id="headA"><span class="bk-m"><span class="bk-i">Corporate</span></span> <span class="bk-m"><span class="bk-i">tax</span></span></div>
+            <div class="why-head bk-head" id="headB"><span class="bk-m"><span class="bk-i">Just</span></span> <span class="bk-m"><span class="bk-i">starting</span></span> <span class="bk-m"><span class="bk-i">up?</span></span></div>
+            <div class="why-label bk-label" id="labA"><div class="bk-lm"><span class="bk-i">Flat rate ·</span></div><div class="bk-lm"><span class="bk-i">Local &amp; foreign companies</span></div></div>
+            <div class="why-label bk-label" id="labB"><div class="bk-lm"><span class="bk-i">Effective rate</span></div><div class="bk-lm"><span class="bk-i">on your first S$200K*</span></div></div>
+            <div class="why-foot bk-foot" id="footA">Source: IRAS</div>
+            <div class="why-foot bk-foot" id="footB">*Start-up Tax Exemption (first 3 YAs, qualifying companies): 75% of the first S$100K and 50% of the next S$100K are exempt. Source: IRAS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      var T0 = 8.233333, DUR = 4.1, LAST = 122 / 30;   // local time of this scene's last frame
+      // local beats: 0.507, 1.021 (snare), 1.535, 2.049 (downbeat), 2.563, 3.077 (snare), 3.591; 4.106 = the cut (downbeat)
+      var BT = { s1: 1.021, d2: 2.049, s2: 3.077, b3: 1.535, b7: 3.591 };
+      var E = BK.E, seg = BK.seg, lerp = BK.lerp, $ = function (id) { return document.getElementById(id); };
+
+      whyBG.mount($("stage"));
+      $("Lring").innerHTML = whyRing.markup({ id: "ring" });
+      var trackEl = $("ring-track");
+      var fx = BK.FX($("Lfxb"), $("Lfxa"), $("Lfxt"), {});
+      var CAM = [$("Lfxb"), $("Lring"), $("Lfxa"), $("Lnum"), $("Lfxt")];
+
+      // the odometer:  ~ [tens][ones] . [tenths] %   (Montserrat 900, 220 px; "17%" reads at 1.10x)
+      var num = new BK.Num($("Lnum"), { id: "ntax", F: 220, cy: 880, track: 0.035, cells: [
+        { key: "til", kind: "glyph", text: "~", size: 0.32, adv: 0.62, ink: [0.04, 0.58], post: 0.008, dy: -0.22 },
+        { key: "ten", kind: "col" },
+        { key: "one", kind: "col" },
+        { key: "dot", kind: "glyph", text: ".", size: 1, adv: 0.304, ink: [0.02, 0.284], pre: 0.024, track: 0.007 },
+        { key: "tth", kind: "col" },
+        { key: "pct", kind: "glyph", text: "%", size: 0.45, adv: 0.917, ink: [0.016, 0.901], pre: 0.035 }
+      ] });
+      // the 0% that slams in on the cut (identical build in why_zero; only its in-flight frames live here)
+      var slam = new BK.Num($("Lnum"), { id: "nslam", F: BK.SLAM.F, cy: 880, track: 0.035, cells: [
+        { key: "one", kind: "col" },
+        { key: "pct", kind: "glyph", text: "%", size: 0.45, adv: 0.917, ink: [0.016, 0.901], pre: 0.035 }
+      ] });
+      var kick = new BK.Kicker($("kick"));
+      var hA = BK.pieces($("headA")), hB = BK.pieces($("headB")), lA = BK.pieces($("labA")), lB = BK.pieces($("labB"));
+
+      // ---- the value: 0 -> 17 (lands 1.021), 17 -> 6.4 (lands 3.077), 6.4 -> 0 (3.62-3.93) ----
+      var R1a = 0.12, RD0 = 3.62, RD1 = 3.93;
+      function V(t) {
+        if (t < R1a) return 0;
+        if (t < BT.s1) return 17 * (1 - Math.pow(1 - seg(t, R1a, BT.s1 - R1a), 2.2));
+        if (t < BT.d2) return 17;
+        if (t < BT.s2) return 17 - 10.6 * E.p3o(seg(t, BT.d2, BT.s2 - BT.d2));
+        if (t < RD0) return 6.4;
+        if (t < RD1) return 6.4 * (1 - E.p4i(seg(t, RD0, RD1 - RD0)));
+        return 0;
+      }
+      function carry(f) { return E.p2io(BK.clamp((f - 0.9) / 0.1, 0, 1)); }
+      // the decimal morph: as the value drops under 10 the tens wheel leaves and the point + tenths wheel arrive,
+      // so the number never gets wider than the ring ("17%" -> "9.9%" -> "~6.4%")
+      function dm(v) { return BK.smooth((10.3 - v) / 0.6); }
+      function wheels(t, v) {
+        var m = t >= BT.d2 ? dm(v) : 0;
+        var wt = t < BT.d2 ? BK.smooth((v - 9) / 1) : 1 - m;
+        var vv = Math.round(v * 1e6) / 1e6, fl = Math.floor(vv), fr = vv - fl;
+        return { ten: 1 - 0.3 * (1 - wt), one: lerp(vv, fl + carry(fr), m), tth: vv * 10, wten: wt, wdec: m };
+      }
+      function punch(t, t0) { return t < t0 - 0.02 ? 0 : 0.08 * Math.exp(-(t - t0) / 0.14); }
+
+      function render(t) {
+        var v = V(t), w = wheels(t, v), w2 = wheels(t - 1 / 60, V(t - 1 / 60));
+        var G = v / 100, Gp = V(t - 1 / 60) / 100, gSpeed = Math.abs(G - Gp) * 60;
+
+        // ---- camera: a slow push-in on the ring, released during the drain toward 0 ----
+        var push = 1 + 0.045 * E.sio(seg(t, 0.15, 3.40));
+        var cam = { s: lerp(push, 1, E.p3io(seg(t, 3.58, 0.38))) };
+        var tf = BK.camTf(cam);
+        for (var i = 0; i < CAM.length; i++) BK.S(CAM[i], "transform", tf);
+
+        // ---- ring: track in (0-0.25), gauge = the value ----
+        BK.A(trackEl, "opacity", BK.f3(E.p2o(seg(t, 0, 0.25))));
+        whyRing.setGauge("ring", G);
+        var fl1 = BK.flash(t, BT.s1 - 0.01, 0.03, 0.26), fl2 = BK.flash(t, BT.s2 - 0.01, 0.03, 0.26);
+        BK.headAt(fx, G, G > 0.0005 ? Math.min(1.6, 0.5 + gSpeed * 3.5 + 0.9 * (fl1 + fl2)) * BK.smooth(G / 0.01) : 0);
+        // flare on the gauge head at each landing
+        if (fl1 > 0.003) { var p1 = BK.polar(0.17, 300); BK.flareAt(fx, p1[0], p1[1], fl1); }
+        else if (fl2 > 0.003) { var p2 = BK.polar(0.064, 300); BK.flareAt(fx, p2[0], p2[1], fl2); }
+        else BK.flareAt(fx, 0, 0, 0);
+        // 1.535: a glint runs up the gauge from 12 o'clock to its head
+        var gx = seg(t, BT.b3, 0.36);
+        BK.cometAt(fx, 0.17 * E.p2io(gx), gx > 0 && gx < 1 ? 0.85 * Math.sin(Math.PI * gx) : 0, 0, 0.022);
+
+        // ---- the number ----
+        var ap = seg(t, 0.10, 0.18), col = seg(t, 3.70, 0.24);
+        var o = E.p2o(ap) * (1 - E.p2i(seg(t, 3.72, 0.21)));
+        var sv = t < BT.d2 ? 0.9396 + 0.00943 * v : 1 + 0.1 * (1 - w.wdec);   // grows with the count, settles to 1 for "~6.4%"
+        var s = lerp(0.88, 1, E.p3o(ap)) * sv * (1 + punch(t, BT.s1) + punch(t, BT.s2)) * lerp(1, 0.55, E.p3i(col));
+        var wd = w.wdec;
+        var wtil = E.p3o(seg(t, 2.80, 0.28)) * (1 - E.p2i(seg(t, 3.58, 0.12)));
+        function vb(a, b) { return Math.min(24, Math.abs(a - b) * 60 * 0.45); }
+        var sh1 = seg(t, BT.s1 + 0.01, 0.45), sh2 = seg(t, BT.s2 + 0.01, 0.45);
+        num.update({
+          o: o, s: s, blur: 10 * (1 - E.p3o(ap)) + 12 * E.p2i(col),
+          glow: 0.9 * (fl1 + fl2), bright: 0.18 * (fl1 + fl2),
+          sheen: sh1 > 0 && sh1 < 1 ? E.p2io(sh1) : (sh2 > 0 && sh2 < 1 ? E.p2io(sh2) : -1),
+          cells: {
+            til: { w: wtil }, ten: { w: w.wten, pos: w.ten, vb: vb(w.ten, w2.ten) },
+            one: { pos: w.one, vb: vb(w.one, w2.one) },
+            dot: { w: wd }, tth: { w: wd, pos: w.tth, vb: vb(w.tth, w2.tth) }, pct: {}
+          }
+        });
+        BK.A(fx.back, "opacity", BK.f3(o * (0.55 + 0.45 * Math.min(1, fl1 + fl2))));
+
+        // ---- the 0% slam's first frames (shared with why_zero's opening) ----
+        var sl = BK.slamState(t - LAST);
+        slam.update(sl ? { o: sl.o, s: sl.s, blur: sl.blur, cells: { one: { pos: 0 }, pct: {} } } : null);
+
+        // ---- type ----
+        kick.update(t, 0.02, 3.62);
+        // head A rises in, then flips away on X at the downbeat; head B flips in after it
+        var fa = seg(t, BT.d2, 0.16);
+        if (BK.maskRise($("headA"), hA, t, { tin: 0.08, dur: 0.42, stag: 0.06 }) && t < BT.d2 + 0.16) {
+          BK.setBlock($("headA"), 1 - 0.4 * fa, fa > 0 ? "perspective(700px) rotateX(" + BK.f2(90 * E.p2i(fa)) + "deg)" : "none", 7 * E.p2i(fa));
+        } else BK.S($("headA"), "visibility", "hidden");
+        var fb = seg(t, BT.d2 + 0.11, 0.32);
+        if (BK.maskRise($("headB"), hB, t, { tin: BT.d2 + 0.11, dur: 0, tout: 3.64, odur: 0.2, ostag: 0.035, odir: "down" })) {
+          BK.setBlock($("headB"), Math.min(1, 0.4 + fb * 2), fb < 1 ? "perspective(700px) rotateX(" + BK.f2(-90 * (1 - E.bo(fb, 1.3))) + "deg)" : "none", 7 * (1 - E.p3o(fb)));
+          BK.S($("headB"), "visibility", "visible");
+        }
+        BK.maskRise($("labA"), lA, t, { tin: BT.s1, dur: 0.34, stag: 0.07, tout: 2.30, odur: 0.18, ostag: 0.04, odir: "up" });
+        BK.maskRise($("labB"), lB, t, { tin: 2.36, dur: 0.36, stag: 0.07, tout: 3.66, odur: 0.2, ostag: 0.04, odir: "down" });
+        var foA = E.p2o(seg(t, 1.05, 0.25)) * (1 - seg(t, 2.30, 0.14));
+        BK.setBlock($("footA"), foA, "translateY(" + BK.f2(10 * (1 - E.p3o(seg(t, 1.05, 0.35)))) + "px)", 0);
+        var foB = E.p2o(seg(t, 2.34, 0.22)) * (1 - seg(t, 3.86, 0.14));
+        BK.setBlock($("footB"), foB, "translateY(" + BK.f2(10 * (1 - E.p3o(seg(t, 2.34, 0.35))) + 8 * E.p2i(seg(t, 3.86, 0.14))) + "px)", 0);
+      }
+
+      var tl = gsap.timeline({ paused: true });
+      whyBG.drive(tl, T0, DUR);
+      var P = { t: 0 };
+      tl.to(P, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { render(P.t); } }, 0);
+      render(0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+/* "Why Singapore" opening (why_hook + why_reveal): shared styles. SAME FILE IN BOTH SLOTS (keep them identical). */
+
+/* gold metal for glyphs whose drop-shadow lives on a parent (so a per-glyph blur doesn't drop it) */
+.gold-metal { background: linear-gradient(180deg, #fff6d8 0%, #f0d58f 34%, #cfa75a 60%, #a57f3a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- the countdown cards (x 90-990, 150 px tall) ---------- */
+.card { position: absolute; left: 90px; width: 900px; height: 150px; }
+.card .glass { position: absolute; left: 0; top: 0; width: 900px; height: 150px; box-sizing: border-box; border-radius: 26px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(26, 40, 84, 0.64) 0%, rgba(11, 19, 44, 0.72) 55%, rgba(7, 13, 32, 0.78) 100%);
+  border: 1.5px solid rgba(212, 178, 106, 0.50);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 247, 222, 0.20), inset 0 -24px 44px rgba(3, 6, 13, 0.30);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.card .rank { position: absolute; left: 44px; top: 26px; font-family: var(--tw-sans); font-weight: 900; font-size: 96px; line-height: 1;
+  letter-spacing: -0.02em; white-space: nowrap; }
+.card .rule { position: absolute; left: 206px; top: 36px; width: 2px; height: 78px;
+  background: linear-gradient(180deg, rgba(212, 178, 106, 0) 0%, rgba(240, 213, 143, 0.9) 50%, rgba(212, 178, 106, 0) 100%); }
+.card .name { position: absolute; left: 240px; top: 36px; font-family: var(--tw-sans); font-weight: 800; font-size: 76px; line-height: 1;
+  letter-spacing: -0.005em; color: var(--tw-ivory); white-space: nowrap; text-shadow: 0 4px 18px rgba(2, 4, 10, 0.45); }
+/* light that sweeps across a card as it lands */
+.card .sweep { position: absolute; left: 0; top: -1px; width: 380px; height: 3px;
+  background: linear-gradient(90deg, rgba(255, 244, 214, 0) 0%, rgba(255, 244, 214, 0.95) 70%, rgba(255, 255, 250, 1) 88%, rgba(255, 244, 214, 0) 100%); }
+.card .sheen { position: absolute; left: 0; top: -20px; width: 200px; height: 190px;
+  background: linear-gradient(90deg, rgba(255, 247, 222, 0) 0%, rgba(255, 247, 222, 0.16) 50%, rgba(255, 247, 222, 0) 100%); }
+
+/* ---------- the #1 card (the hero): brighter border, a glow, the name in 9 slots ---------- */
+.hero .glass { border: 1.5px solid rgba(248, 230, 182, 0.95);
+  background: linear-gradient(180deg, rgba(44, 46, 74, 0.66) 0%, rgba(15, 21, 46, 0.76) 55%, rgba(8, 13, 32, 0.82) 100%);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 247, 222, 0.30), inset 0 0 40px rgba(232, 196, 120, 0.12); }
+.hero .glow { position: absolute; left: 0; top: 0; width: 900px; height: 150px; border-radius: 26px;
+  box-shadow: 0 0 34px 4px rgba(232, 196, 120, 0.55), 0 0 110px 24px rgba(232, 196, 120, 0.20); }
+.hero .slots { position: absolute; left: 244px; top: 30.12px; width: 598px; height: 88px;
+  filter: drop-shadow(0 2px 0 rgba(50, 32, 6, 0.45)) drop-shadow(0 0 17px rgba(232, 196, 120, 0.30)); }
+.hero .slot { position: absolute; top: 0; height: 88px; font-family: var(--tw-sans); font-weight: 900; font-size: 88px; line-height: 1;
+  text-align: center; white-space: nowrap; overflow: visible; }
+
+/* ---------- SINGAPORE at the handoff (the reveal's word; same box as the hook's slots after the push) ---------- */
+.sg-word { position: absolute; font-family: var(--tw-sans); font-weight: 900; font-size: 132px; line-height: 1; letter-spacing: 0.05em;
+  white-space: nowrap; }

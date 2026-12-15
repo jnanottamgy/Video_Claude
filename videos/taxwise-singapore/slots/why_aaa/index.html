@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="./vendor/gsap.min.js"></script>
+    <!-- design/ links to videos/taxwise-singapore/design: fonts, tokens, the reel's shared bg/ring/layout -->
+    <link rel="stylesheet" href="./design/taxwise.css" />
+    <link rel="stylesheet" href="./design/why.css" />
+    <script src="./design/why-bg.js"></script>
+    <script src="./design/why-ring.js"></script>
+    <style>
+      #sealgrp { transform-origin: 540px 880px; }
+      #seal, #sealtop { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+      #fx { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+
+      /* AAA: gold metal, stamped into the seal's centre */
+      #aaaW { position: absolute; left: 0; top: 784px; width: 1080px; height: 192px; transform-origin: 540px 96px; }
+      #aaaW .t { position: absolute; left: 0; top: 0; width: 1080px; height: 192px; display: flex; justify-content: center; align-items: center;
+        font-family: var(--tw-sans); font-weight: 900; font-size: 186px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+      #aaaW .t span { display: block; margin-right: -0.02em; }
+      #aaaSh span { background: linear-gradient(100deg, rgba(255, 250, 232, 0) 36%, rgba(255, 250, 232, 0.55) 46%, rgba(255, 252, 240, 0.98) 50%, rgba(255, 250, 232, 0.55) 54%, rgba(255, 250, 232, 0) 64%);
+        background-size: 300% 100%; background-repeat: no-repeat; background-position: 150% 0;
+        -webkit-background-clip: text; background-clip: text; color: transparent; }
+      /* the white-gold flash inside the seal */
+      #flash { position: absolute; left: 240px; top: 580px; width: 600px; height: 600px; border-radius: 50%; mix-blend-mode: screen; opacity: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 253, 244, 1) 0%, rgba(255, 244, 210, 0.92) 26%, rgba(246, 218, 150, 0.55) 58%, rgba(232, 196, 120, 0.12) 86%, rgba(232, 196, 120, 0) 100%); }
+
+      /* kicker: a gold hairline writes it in */
+      .why-kicker .kin { position: relative; display: flex; align-items: baseline; gap: 22px; }
+      .why-kicker .kin .w { margin-right: -0.34em; }
+      #khair { position: absolute; left: -28px; right: -28px; bottom: -15px; height: 2px; transform-origin: 0% 50%; }
+      #head .ln { display: block; overflow: hidden; padding: 6px 0 12px; margin: -6px 0 -12px; }
+      #head .ln > span { display: block; }
+
+      /* agency chips: three glass pills in a row */
+      #chips { position: absolute; left: 70px; top: 1226px; width: 940px; height: 58px; display: flex; justify-content: space-between; }
+      .chip { position: relative; width: 300px; height: 58px; }
+      .chip .in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 29px;
+        background: linear-gradient(180deg, rgba(20, 36, 76, 0.78), rgba(7, 14, 34, 0.74));
+        border: 1px solid rgba(212, 178, 106, 0.58);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 247, 222, 0.16), inset 0 -10px 22px rgba(58, 79, 214, 0.10);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+      .chip svg { width: 26px; height: 26px; display: block; flex: 0 0 auto; }
+      .chip .ag { font-family: var(--tw-sans); font-weight: 700; font-size: 28px; line-height: 1; letter-spacing: 0.03em; color: var(--tw-ivory); white-space: nowrap; }
+      .chip .sep { font-family: var(--tw-sans); font-weight: 700; font-size: 28px; line-height: 1; color: var(--tw-gold); }
+      .chip .gr { font-family: var(--tw-sans); font-weight: 900; font-size: 34px; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+        background: linear-gradient(180deg, #fff6d8 0%, #f0d58f 34%, #cfa75a 64%, #a57f3a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+      #label { top: 1302px; font-size: 38px; }
+      #label .ln { display: block; overflow: hidden; padding: 4px 0 8px; margin: -4px 0 -8px; }
+      #label .ln > span { display: block; padding-left: 0.06em; }
+      #foot { top: 1386px; color: rgba(244, 239, 227, 0.64); }
+    </style>
+  </head>
+  <body style="margin:0;background:#000">
+    <!-- why_aaa: reel frames 740-863 (124), T0 = 24.666667, DUR = 4.133333 -->
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.133333" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.133333" data-track-index="0">
+        <div id="sealgrp" class="why-layer">
+          <svg id="seal" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="tgold" x1="0" y1="558" x2="0" y2="1202" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#fff2cc" /><stop offset="0.32" stop-color="#e6c883" /><stop offset="0.6" stop-color="#c19a52" /><stop offset="1" stop-color="#86672a" />
+              </linearGradient>
+              <linearGradient id="tsheen" x1="200" y1="560" x2="560" y2="1200" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#fffaf0" stop-opacity="0" /><stop offset="0.5" stop-color="#fffaf0" stop-opacity="0.9" /><stop offset="1" stop-color="#fffaf0" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="hgold" x1="0" y1="600" x2="0" y2="1160" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#fbefc8" /><stop offset="0.45" stop-color="#e2c27c" /><stop offset="1" stop-color="#a8843f" />
+              </linearGradient>
+              <radialGradient id="faceg" cx="470" cy="790" r="400" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#22397a" stop-opacity="0.42" /><stop offset="0.55" stop-color="#0c1736" stop-opacity="0.30" /><stop offset="1" stop-color="#02050c" stop-opacity="0.62" />
+              </radialGradient>
+              <mask id="dmask" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+                <circle id="dsweep" cx="540" cy="880" r="277" fill="none" stroke="#fff" stroke-width="22" transform="rotate(-90 540 880)" />
+              </mask>
+            </defs>
+            <circle id="face" cx="540" cy="880" r="299" fill="url(#faceg)" opacity="0" />
+            <!-- the rosette: 48 rounded teeth, rebuilt every frame from t -->
+            <g id="teeth" opacity="0">
+              <path id="tpath" fill="url(#tgold)" fill-rule="evenodd" stroke="rgba(255,242,204,0.55)" stroke-width="1.1" />
+              <path id="tshine" fill="url(#tsheen)" fill-rule="evenodd" opacity="0" style="mix-blend-mode: screen" />
+              <circle cx="540" cy="880" r="303.2" fill="none" stroke="rgba(3,6,13,0.42)" stroke-width="3.2" />
+            </g>
+            <!-- engraved beads between the rim and the inner hairline -->
+            <g mask="url(#dmask)"><path id="beads" fill="url(#hgold)" opacity="0.92" /></g>
+            <!-- inner hairline (r 255): two halves draw from 12 o'clock and meet at 6 -->
+            <path id="hairR" d="M540 625 A255 255 0 0 1 540 1135" fill="none" stroke="url(#hgold)" stroke-width="2.4" stroke-linecap="butt" />
+            <path id="hairL" d="M540 625 A255 255 0 0 0 540 1135" fill="none" stroke="url(#hgold)" stroke-width="2.4" stroke-linecap="butt" />
+            <path id="hair2R" d="M540 633 A247 247 0 0 1 540 1127" fill="none" stroke="rgba(226,194,124,0.42)" stroke-width="1" stroke-linecap="butt" />
+            <path id="hair2L" d="M540 633 A247 247 0 0 0 540 1127" fill="none" stroke="rgba(226,194,124,0.42)" stroke-width="1" stroke-linecap="butt" />
+          </svg>
+          <div id="ringwrap" class="why-layer"></div>
+          <div id="aaaW">
+            <div class="t why-gold" id="aaa" data-layout-allow-occlusion><span data-layout-allow-occlusion>AAA</span></div>
+            <div class="t" id="aaaSh" data-layout-ignore><span>AAA</span></div>
+          </div>
+          <div id="flash"></div>
+        </div>
+        <canvas id="fx" width="1080" height="1920" data-layout-allow-overflow></canvas>
+
+        <div class="why-kicker" id="kick">
+          <div class="kin"><span class="n why-gold">05</span><span class="w">Rock-solid</span><div id="khair" class="tw-hairline"></div></div>
+        </div>
+        <div class="why-head" id="head"><span class="ln"><span data-layout-allow-overflow data-layout-allow-occlusion>Credit rating</span></span></div>
+
+        <div id="chips">
+          <div class="chip" id="c1"><div class="in">
+            <svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.2" fill="rgba(212,178,106,0.16)" stroke="#e2c27c" stroke-width="1.8" /><path class="tick" d="M7.6 13.4 L11.4 17.1 L18.6 9.6" fill="none" stroke="#fdf3d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="ag">S&amp;P</span><span class="sep">&middot;</span><span class="gr">AAA</span></div></div>
+          <div class="chip" id="c2"><div class="in">
+            <svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.2" fill="rgba(212,178,106,0.16)" stroke="#e2c27c" stroke-width="1.8" /><path class="tick" d="M7.6 13.4 L11.4 17.1 L18.6 9.6" fill="none" stroke="#fdf3d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="ag">MOODY&rsquo;S</span><span class="sep">&middot;</span><span class="gr">Aaa</span></div></div>
+          <div class="chip" id="c3"><div class="in">
+            <svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.2" fill="rgba(212,178,106,0.16)" stroke="#e2c27c" stroke-width="1.8" /><path class="tick" d="M7.6 13.4 L11.4 17.1 L18.6 9.6" fill="none" stroke="#fdf3d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="ag">FITCH</span><span class="sep">&middot;</span><span class="gr">AAA</span></div></div>
+        </div>
+
+        <div class="why-label" id="label"><span class="ln"><span data-layout-allow-overflow data-layout-allow-occlusion>Top rating from all three agencies</span></span></div>
+        <div class="why-foot" id="foot">Source: Monetary Authority of Singapore (MAS)</div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        "use strict";
+        // ================================================================== constants
+        // reel frames 740-863 (124); local t = reel t - T0
+        var T0 = 24.666667, DUR = 4.133333;
+        var W = 1080, H = 1920, CX = 540, CY = 880;
+        // cues (local s). Beats: 0.011 downbeat, 0.525, 1.039 snare, 1.553, 2.068 downbeat, 2.582, 3.096 snare, 3.610; cut 4.124
+        var C = {
+          grow: 0.0,           // the ring becomes a seal: teeth start growing out of the rim (frame 1)
+          impact: 0.062,       // AAA hits: frame 2 (0.067 = reel 24.733), 55 ms after the 24.678 downbeat
+          kick: 0.525,         // kicker + head
+          chips: [1.039, 1.296, 1.553],
+          tilt: 2.068,         // label lands, the seal tilts, a light sweep crosses AAA
+          glint: 2.582,
+          foot: 3.096,
+          out: 3.62            // teeth retract, rings un-draw, everything clears; last frame = handoff ring
+        };
+
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        function lerp(a, b, k) { return a + (b - a) * k; }
+        function seg(t, t0, t1, ease) { if (t <= t0) return 0; if (t >= t1) return 1; var u = (t - t0) / (t1 - t0); return ease ? ease(u) : u; }
+        function mulberry32(a) {
+          return function () {
+            a |= 0; a = (a + 0x6d2b79f5) | 0;
+            var t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        var E = {
+          o2: gsap.parseEase("power2.out"), o3: gsap.parseEase("power3.out"), i2: gsap.parseEase("power2.in"), i3: gsap.parseEase("power3.in"),
+          io2: gsap.parseEase("power2.inOut"), io3: gsap.parseEase("power3.inOut"), sio: gsap.parseEase("sine.inOut"), expo: gsap.parseEase("expo.out")
+        };
+
+        // ================================================================== static geometry
+        var NT = 48, TAU = Math.PI * 2;
+        // beads: 96 tiny engraved dots at r 277
+        (function () {
+          var d = "", n = 96, r = 277, br = 2.3;
+          for (var k = 0; k < n; k++) {
+            var th = k / n * TAU, x = CX + r * Math.sin(th), y = CY - r * Math.cos(th);
+            d += "M" + (x + br).toFixed(2) + " " + y.toFixed(2) + "a" + br + " " + br + " 0 1 0 " + (-2 * br) + " 0a" + br + " " + br + " 0 1 0 " + (2 * br) + " 0";
+          }
+          document.getElementById("beads").setAttribute("d", d);
+        })();
+        var DCIRC = 2 * Math.PI * 277, H1 = Math.PI * 255, H2 = Math.PI * 247;
+        var dsweep = document.getElementById("dsweep");
+        dsweep.setAttribute("stroke-dasharray", DCIRC.toFixed(2) + " " + DCIRC.toFixed(2));
+        var hR = document.getElementById("hairR"), hL = document.getElementById("hairL"), h2R = document.getElementById("hair2R"), h2L = document.getElementById("hair2L");
+        [[hR, H1], [hL, H1], [h2R, H2], [h2L, H2]].forEach(function (p) { p[0].setAttribute("stroke-dasharray", p[1].toFixed(2) + " " + p[1].toFixed(2)); });
+
+        // the rosette edge: 48 rounded teeth between the rim and rOut
+        var RIN = 297.5;
+        function teethD(rOut, rot) {
+          var rv = 300 + (rOut - 300) * 0.4, K = 10, s = "";
+          for (var k = 0; k < NT; k++) {
+            for (var j = 0; j < K; j++) {
+              var ph = j / K, th = (k + ph) / NT * TAU + rot;
+              var r = rv + (rOut - rv) * Math.pow(Math.sin(Math.PI * ph), 0.5);
+              s += (k === 0 && j === 0 ? "M" : "L") + (CX + r * Math.sin(th)).toFixed(2) + " " + (CY - r * Math.cos(th)).toFixed(2);
+            }
+          }
+          s += "Z M" + (CX + RIN) + " " + CY + " A" + RIN + " " + RIN + " 0 1 0 " + (CX - RIN) + " " + CY + " A" + RIN + " " + RIN + " 0 1 0 " + (CX + RIN) + " " + CY + " Z";
+          return s;
+        }
+
+        // impact sparks (seeded) and the fx canvas
+        var SPARKS = [];
+        (function () {
+          var rnd = mulberry32(5052026);
+          for (var k = 0; k < 56; k++) {
+            var th = (k / 56 + (rnd() - 0.5) * 0.02) * TAU;
+            SPARKS.push({ th: th, r0: 300 + 16 * rnd(), v: 380 + 520 * rnd(), life: 0.38 + 0.42 * rnd(), s: 1.2 + 2.2 * rnd(), w: rnd() < 0.35 });
+          }
+        })();
+        var fx = document.getElementById("fx"), f = fx.getContext("2d");
+        function sprite(size, stops) {
+          var c = document.createElement("canvas"); c.width = c.height = size;
+          var x = c.getContext("2d"), gr = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+          stops.forEach(function (st) { gr.addColorStop(st[0], st[1]); });
+          x.fillStyle = gr; x.fillRect(0, 0, size, size);
+          return c;
+        }
+        var GLOW = sprite(128, [[0, "rgba(255,252,240,1)"], [0.12, "rgba(255,240,200,0.9)"], [0.35, "rgba(240,206,130,0.35)"], [1, "rgba(212,178,106,0)"]]);
+        var BLOOM = sprite(512, [[0, "rgba(255,240,200,0.55)"], [0.3, "rgba(240,206,130,0.22)"], [0.65, "rgba(232,196,120,0.06)"], [1, "rgba(232,196,120,0)"]]);
+
+        // ================================================================== state curves (all from t)
+        function rOutAt(t) {
+          var grow = 22 * seg(t, C.grow, 0.55, E.expo);
+          var kick = t >= C.impact ? 6 * Math.exp(-(t - C.impact) / 0.07) * Math.sin(Math.min(1, (t - C.impact) / 0.03) * Math.PI / 2) : 0;
+          var back = seg(t, C.out, 3.96, E.io2);
+          return 300 + (grow + kick) * (1 - back);
+        }
+        function rotAt(t) {   // degrees: turns in from -10, keeps a slow drift, turns back as it retracts
+          return -10 * (1 - seg(t, C.grow, 1.0, E.o3)) + 1.4 * t - 8 * seg(t, C.out, 3.96, E.io2);
+        }
+        function tiltAt(t) {  // rotateY: one slow +/-10 deg swing, 2.068 -> 3.618
+          if (t <= C.tilt || t >= C.tilt + 1.55) return 0;
+          return 10 * Math.sin(TAU * (t - C.tilt) / 1.55);
+        }
+        function stamp(t) {   // AAA: scale, blur, opacity
+          if (t < C.grow) return null;
+          var out = seg(t, C.out, 3.84, E.i2);
+          if (t < C.impact) {
+            var u = (t - C.grow) / (C.impact - C.grow), e = E.i3(u);
+            return { s: 2.2 - 1.2 * e, b: 18 * (1 - e), o: 0.85 * seg(t, C.grow, C.grow + 0.03) };
+          }
+          var v = t - C.impact;
+          var s = 1 - 0.05 * Math.exp(-v / 0.07) * Math.cos(TAU * v / 0.2);
+          return { s: s * (1 + 0.22 * out), b: 12 * out, o: 1 - out };   // the stamp lifts off toward camera
+        }
+        function shake(t) {
+          var v = t - C.impact;
+          if (v < 0 || v > 0.4) return [0, 0, 0, 1];
+          var k = Math.exp(-v / 0.065);
+          return [8.5 * k * Math.sin(TAU * 23 * v), 6.5 * k * Math.cos(TAU * 19 * v + 0.6), 0.5 * k * Math.sin(TAU * 17 * v + 1.3),
+            1 - 0.032 * Math.exp(-v / 0.075) * Math.cos(TAU * v / 0.26)];
+        }
+
+        // ================================================================== per-frame drawing
+        var grp = document.getElementById("sealgrp"), teeth = document.getElementById("teeth"), tpath = document.getElementById("tpath"), tshine = document.getElementById("tshine");
+        var aaaW = document.getElementById("aaaW"), flash = document.getElementById("flash"), beads = document.getElementById("beads");
+        var last = {};
+        function setStyle(el, k, v) { var key = (el.id || "x") + k; if (last[key] !== v) { el.style[k] = v; last[key] = v; } }
+        function setAttr(el, k, v) { var key = (el.id || "x") + "@" + k; if (last[key] !== v) { el.setAttribute(k, v); last[key] = v; } }
+
+        function draw(t) {
+          t = clamp(t, 0, DUR);
+          // --- the seal group: impact shake + scale punch, then the slow tilt; no transform at rest (handoff frames)
+          var sh = shake(t), ty = tiltAt(t);
+          var tf = "";
+          if (Math.abs(sh[0]) + Math.abs(sh[1]) + Math.abs(sh[2]) > 0.01 || Math.abs(sh[3] - 1) > 0.0004 || Math.abs(ty) > 0.005) {
+            tf = "translate(" + sh[0].toFixed(2) + "px," + sh[1].toFixed(2) + "px) perspective(1500px) rotateY(" + ty.toFixed(3) + "deg) rotate(" + sh[2].toFixed(3) + "deg) scale(" + sh[3].toFixed(4) + ")";
+          }
+          setStyle(grp, "transform", tf);
+          // --- teeth
+          var ro = rOutAt(t), rot = rotAt(t) * Math.PI / 180;
+          if (ro > 300.25) {
+            setAttr(teeth, "opacity", "1");
+            var d = teethD(ro, rot);
+            tpath.setAttribute("d", d);
+            var shine = Math.abs(ty) / 10;
+            if (shine > 0.01) {   // light catches the rosette as it turns
+              tshine.setAttribute("d", d);
+              var gx = 540 + 38 * ty;
+              var tsg = document.getElementById("tsheen");
+              tsg.setAttribute("x1", (gx - 330).toFixed(1)); tsg.setAttribute("x2", (gx + 30).toFixed(1));
+              setAttr(tshine, "opacity", (0.75 * shine).toFixed(3));
+            } else setAttr(tshine, "opacity", "0");
+          } else setAttr(teeth, "opacity", "0");
+          var fa = seg(t, 0.04, 0.4, E.o2) * (1 - seg(t, C.out, 3.92, E.io2));
+          setAttr(document.getElementById("face"), "opacity", fa > 0.001 ? fa.toFixed(3) : "0");
+          // --- beads sweep on clockwise from 12 o'clock (and back off at the end), turning with the teeth
+          var pd = seg(t, C.impact, 0.62, E.o2) * (1 - seg(t, C.out, 3.93, E.io2));
+          setAttr(dsweep, "stroke-dashoffset", (DCIRC * (1 - pd)).toFixed(2));
+          setAttr(beads, "transform", "rotate(" + (rotAt(t) * 0.6).toFixed(3) + " 540 880)");
+          setAttr(beads, "opacity", pd > 0.001 ? "0.92" : "0");
+          // --- inner hairlines draw from the top, meet at the bottom; un-draw back to the top
+          var ph = seg(t, 0.07, 0.56, E.o3) * (1 - seg(t, C.out + 0.02, 3.95, E.io2));
+          var ph2 = seg(t, 0.14, 0.62, E.o3) * (1 - seg(t, C.out, 3.9, E.io2));
+          setAttr(hR, "stroke-dashoffset", (H1 * (1 - ph)).toFixed(2)); setAttr(hL, "stroke-dashoffset", (H1 * (1 - ph)).toFixed(2));
+          setAttr(h2R, "stroke-dashoffset", (H2 * (1 - ph2)).toFixed(2)); setAttr(h2L, "stroke-dashoffset", (H2 * (1 - ph2)).toFixed(2));
+          setAttr(hR, "opacity", ph > 0.001 ? "1" : "0"); setAttr(hL, "opacity", ph > 0.001 ? "1" : "0");
+          setAttr(h2R, "opacity", ph2 > 0.001 ? "1" : "0"); setAttr(h2L, "opacity", ph2 > 0.001 ? "1" : "0");
+          // --- AAA stamp
+          var st = stamp(t);
+          if (!st || st.o <= 0.001) { setStyle(aaaW, "opacity", "0"); setStyle(aaaW, "transform", "scale(0.5)"); setStyle(aaaW, "filter", "none"); }
+          else {
+            setStyle(aaaW, "opacity", st.o.toFixed(3));
+            setStyle(aaaW, "transform", "scale(" + st.s.toFixed(4) + ")");
+            setStyle(aaaW, "filter", st.b > 0.05 ? "blur(" + st.b.toFixed(2) + "px)" : "none");
+          }
+          // --- flash inside the seal
+          var v = t - C.impact;
+          var fl = v < -0.01 ? 0 : 0.92 * seg(v, -0.01, 0.01) * Math.exp(-Math.max(0, v - 0.01) / 0.065);
+          setStyle(flash, "opacity", fl.toFixed(3));
+          // --- fx: bloom, shockwaves, sparks
+          f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; f.globalCompositeOperation = "source-over";
+          f.clearRect(0, 0, W, H);
+          if (v > -0.01 && v < 0.9) {
+            f.globalCompositeOperation = "lighter";
+            var bl = Math.exp(-Math.max(0, v) / 0.085) * seg(v, -0.01, 0.01);
+            if (bl > 0.003) { f.globalAlpha = 0.7 * bl; var bs = 1100 + 260 * (1 - bl); f.drawImage(BLOOM, CX - bs / 2, CY - bs / 2, bs, bs); }
+            for (var w = 0; w < 2; w++) {   // two shockwave rings
+              var vw = v - w * 0.06;
+              if (vw <= 0 || vw > 0.62) continue;
+              var ek = E.expo(vw / 0.62), rr = 318 + (w ? 190 : 260) * ek;
+              f.globalAlpha = (1 - ek) * (w ? 0.45 : 0.8);
+              f.strokeStyle = "rgba(246,222,160,1)"; f.lineWidth = (w ? 1.4 : 3.2) * (1 - 0.6 * ek);
+              f.beginPath(); f.arc(CX, CY, rr, 0, TAU); f.stroke();
+            }
+            for (var k = 0; k < SPARKS.length; k++) {   // sparks fly off the rim, decelerating
+              var p = SPARKS[k], u = v / p.life;
+              if (u <= 0 || u >= 1) continue;
+              var dist = p.v * 0.16 * (1 - Math.exp(-v / 0.16)), r1 = p.r0 + dist, r0 = p.r0 + Math.max(0, dist - p.v * 0.018 * Math.exp(-v / 0.16) - 3);
+              var sx = Math.sin(p.th), sy = -Math.cos(p.th);
+              f.globalAlpha = Math.pow(1 - u, 1.4);
+              f.strokeStyle = p.w ? "rgba(255,250,236,1)" : "rgba(244,214,146,1)"; f.lineWidth = p.s; f.lineCap = "round";
+              f.beginPath(); f.moveTo(CX + r0 * sx, CY + r0 * sy); f.lineTo(CX + r1 * sx, CY + r1 * sy); f.stroke();
+            }
+          }
+          // a glint on the last A as the sweep leaves it (2.582)
+          var gv = t - C.glint;
+          if (gv > -0.02 && gv < 0.4) {
+            var gk = seg(gv, -0.02, 0.06, E.o2) * (1 - seg(gv, 0.1, 0.4, E.i2));
+            var gx2 = CX + 196 + 2.2 * ty, gy2 = CY - 58, gs = 110 * gk;
+            f.globalCompositeOperation = "lighter"; f.globalAlpha = gk;
+            f.drawImage(GLOW, gx2 - gs * 0.3, gy2 - gs * 0.3, gs * 0.6, gs * 0.6);
+            f.drawImage(GLOW, gx2 - gs, gy2 - 3, gs * 2, 6);
+            f.drawImage(GLOW, gx2 - 3, gy2 - gs * 0.7, 6, gs * 1.4);
+          }
+          f.globalCompositeOperation = "source-over"; f.globalAlpha = 1;
+        }
+        window.__aaaDraw = draw;
+
+        // ================================================================== timeline
+        whyBG.mount(document.getElementById("stage"));
+        document.getElementById("ringwrap").innerHTML = whyRing.markup({ id: "ring" });
+        var tl = gsap.timeline({ paused: true });
+        whyBG.drive(tl, T0, DUR);
+        var clock = { t: 0 };
+        tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { draw(clock.t); } }, 0);
+
+        // kicker 05 ROCK-SOLID + head CREDIT RATING land on the beat (0.525)
+        tl.fromTo("#khair", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "expo.out" }, C.kick - 0.2);
+        tl.fromTo("#kick .kin", { clipPath: "inset(-40% 100% -80% -6%)", x: -28, opacity: 0 },
+          { clipPath: "inset(-40% -6% -80% -6%)", x: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, C.kick - 0.18);
+        tl.fromTo("#head .ln > span", { yPercent: 135, opacity: 0, filter: "blur(8px)" },
+          { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, C.kick - 0.16);
+        tl.fromTo("#kick, #head", { y: 0 }, { y: -7, duration: 2.9, ease: "none" }, 1.0);
+
+        // three agency chips pop in, one per half-beat; each tick draws on right after
+        C.chips.forEach(function (ct, i) {
+          var id = "#c" + (i + 1);
+          tl.fromTo(id + " .in", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "power1.out" }, ct - 0.06);
+          tl.fromTo(id + " .in", { scale: 0.55, y: 26, filter: "blur(10px)" },
+            { scale: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "back.out(2)", immediateRender: false }, ct - 0.06);
+          tl.fromTo(id + " .tick", { strokeDasharray: 18, strokeDashoffset: 18 }, { strokeDashoffset: 0, duration: 0.2, ease: "power2.out" }, ct + 0.08);
+        });
+
+        // the label lands on the downbeat (2.068); a light sweep crosses AAA as the seal tilts
+        tl.fromTo("#label .ln > span", { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, C.tilt - 0.12);
+        tl.fromTo("#aaaSh span", { backgroundPosition: "130% 0%" }, { backgroundPosition: "-30% 0%", duration: 0.95, ease: "power1.inOut" }, C.tilt + 0.02);
+        tl.fromTo("#chips", { scale: 1 }, { scale: 1.02, duration: 2.2, ease: "sine.inOut" }, 1.4);
+
+        // foot on the snare (3.096), held to 4.0 so it reads for 0.8 s
+        tl.fromTo("#foot", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.08, ease: "power2.out" }, C.foot);
+
+        // ---- the clear (3.62 -> 4.05); the last frame is the bare handoff ring
+        tl.to("#kick .kin", { opacity: 0, y: -16, filter: "blur(6px)", duration: 0.26, ease: "power2.in", immediateRender: false }, C.out);
+        tl.to("#head .ln > span", { yPercent: -112, opacity: 0, filter: "blur(6px)", duration: 0.28, ease: "power3.in", immediateRender: false }, C.out + 0.01);
+        tl.to("#chips .chip", { opacity: 0, y: 22, filter: "blur(8px)", duration: 0.24, ease: "power2.in", stagger: 0.04, immediateRender: false }, C.out + 0.02);
+        tl.to("#label .ln > span", { yPercent: -115, opacity: 0, duration: 0.26, ease: "power3.in", immediateRender: false }, C.out + 0.04);
+        tl.to("#foot", { opacity: 0, duration: 0.06, ease: "power2.in", immediateRender: false }, 4.0);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        draw(0);
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

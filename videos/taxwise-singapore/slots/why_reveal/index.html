@@ -4,38 +4,336 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
     <script src="./vendor/gsap.min.js"></script>
-    <!-- design/ links to videos/taxwise-singapore/design: fonts, tokens, the TW mark, and the reel's shared bg/ring/layout -->
+    <!-- design/ links to videos/taxwise-singapore/design: fonts, tokens, the reel's shared bg/ring/layout -->
     <link rel="stylesheet" href="./design/taxwise.css" />
     <link rel="stylesheet" href="./design/why.css" />
-    <script src="./design/tw-mark.js"></script>
+    <link rel="stylesheet" href="./assets/opening.css" />
     <script src="./design/why-bg.js"></script>
     <script src="./design/why-ring.js"></script>
+    <!-- land dot matrix (Natural Earth via slots/globe, see assets/LICENSE-world-atlas); Singapore skyline (slots/hook_behind) -->
+    <script src="./assets/globe-data.js"></script>
+    <script src="./assets/opening.js"></script>
+    <script src="./assets/skyline.js"></script>
+    <style>
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #globe { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0.4; }
+      /* light behind the word: rotating rays, the burst, a dark plate so the gold still reads */
+      #rays { position: absolute; left: -560px; top: -340px; width: 2200px; height: 2200px; opacity: 0;
+        background:
+          repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 236, 190, 0) 0deg, rgba(255, 236, 190, 0.26) 2.6deg, rgba(255, 236, 190, 0) 6.5deg, rgba(255, 236, 190, 0) 15deg),
+          repeating-conic-gradient(from 6deg at 50% 50%, rgba(255, 236, 190, 0) 0deg, rgba(255, 236, 190, 0.12) 1.4deg, rgba(255, 236, 190, 0) 3.6deg, rgba(255, 236, 190, 0) 10deg);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 9%, #000 19%, rgba(0, 0, 0, 0.55) 31%, rgba(0, 0, 0, 0) 47%);
+        mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 9%, #000 19%, rgba(0, 0, 0, 0.55) 31%, rgba(0, 0, 0, 0) 47%); }
+      #burst { position: absolute; left: -210px; top: 380px; width: 1500px; height: 760px; opacity: 0;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 252, 240, 0.95) 0%, rgba(255, 232, 178, 0.6) 15%, rgba(240, 204, 130, 0.25) 36%,
+          rgba(232, 196, 120, 0.08) 58%, rgba(232, 196, 120, 0) 74%); }
+      #plate { position: absolute; left: 10px; top: 645px; width: 1060px; height: 230px; opacity: 0;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(3, 6, 14, 0.78) 0%, rgba(3, 6, 14, 0.5) 46%, rgba(3, 6, 14, 0) 100%); }
+      #flare { position: absolute; left: -360px; top: 752px; width: 1800px; height: 16px; opacity: 0;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 250, 1) 0%, rgba(255, 236, 190, 0.7) 18%, rgba(240, 205, 130, 0.2) 52%, rgba(240, 205, 130, 0) 100%); }
+      /* the skyline, low in frame: atmosphere, not text */
+      #sky { position: absolute; opacity: 0.5; }
+      #sky svg { display: block; overflow: visible;
+        -webkit-box-reflect: below -10px linear-gradient(to bottom, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.34) 100%); }
+      #sky .sg-fill { fill: rgba(4, 9, 22, 0.66); }
+      #sky .sg-strokes { filter: drop-shadow(0 0 3px rgba(232, 196, 120, 0.6)) drop-shadow(0 0 12px rgba(232, 196, 120, 0.22)); }
+      /* SINGAPORE */
+      #wordwrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #word { filter: drop-shadow(0 3px 0 rgba(50, 32, 6, 0.45)) drop-shadow(0 0 26px rgba(232, 196, 120, 0.30)); }
+      #wsheen { color: transparent; background: linear-gradient(100deg, rgba(255, 250, 232, 0) 42%, rgba(255, 253, 244, 0.95) 50%, rgba(255, 250, 232, 0) 58%);
+        background-size: 320% 100%; background-repeat: no-repeat; background-position: 125% 0; -webkit-background-clip: text; background-clip: text; }
+      /* labels: masked rises */
+      .lm { position: absolute; left: 0; width: 1080px; overflow: hidden; text-align: center; }
+      .lt { font-family: var(--tw-sans); font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: 0; color: var(--tw-ivory); white-space: nowrap;
+        text-shadow: 0 4px 22px rgba(2, 4, 10, 0.6); }
+      .lt .g { background: linear-gradient(180deg, #fff6d8 0%, #f0d58f 34%, #cfa75a 62%, #a57f3a 100%); -webkit-background-clip: text; background-clip: text;
+        color: transparent; text-shadow: none; }
+      .st { font-family: var(--tw-sans); font-weight: 500; font-size: 24px; line-height: 1; color: rgba(244, 239, 227, 0.74); white-space: nowrap;
+        letter-spacing: 0.01em; text-shadow: 0 2px 12px rgba(2, 4, 10, 0.7); }
+      /* the #1 medallion (its rim is THE RING, drawn by why-ring.js) */
+      #medal { position: absolute; left: 474px; top: 494px; width: 132px; height: 132px; }
+      #medal .face { position: absolute; left: 0; top: 0; width: 132px; height: 132px; border-radius: 50%; overflow: hidden;
+        background: radial-gradient(circle at 34% 28%, #fff7de 0%, #f5dea2 20%, #e0bc72 48%, #b88f47 76%, #8f6a2c 100%);
+        box-shadow: inset 0 3px 3px rgba(255, 249, 228, 0.75), inset 0 -6px 12px rgba(80, 52, 12, 0.55), 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 44px rgba(232, 196, 120, 0.38); }
+      #medal .engr { position: absolute; left: 9px; top: 9px; width: 114px; height: 114px; box-sizing: border-box; border-radius: 50%;
+        border: 1.5px solid rgba(118, 82, 26, 0.5); box-shadow: 0 1px 0 rgba(255, 246, 220, 0.45), inset 0 1px 0 rgba(255, 246, 220, 0.3); }
+      #medal .num { position: absolute; left: 0; top: 36px; width: 132px; text-align: center; font-family: var(--tw-sans); font-weight: 900; font-size: 58px;
+        line-height: 1; letter-spacing: -0.03em; color: #0b1530; text-shadow: 0 1px 0 rgba(255, 244, 214, 0.6); }
+      #medal .shine { position: absolute; left: 0; top: -50px; width: 54px; height: 232px;
+        background: linear-gradient(90deg, rgba(255, 252, 240, 0) 0%, rgba(255, 252, 240, 0.9) 50%, rgba(255, 252, 240, 0) 100%); }
+      #glint { position: absolute; left: 538px; top: 446px; width: 120px; height: 120px; opacity: 0; }
+      #glint i { position: absolute; left: 0; top: 57px; width: 120px; height: 6px; display: block;
+        background: radial-gradient(50% 50% at 50% 50%, #fffef6 0%, rgba(255, 240, 200, 0.8) 28%, rgba(255, 240, 200, 0) 100%); }
+      #glint i + i { left: 57px; top: 0; width: 6px; height: 120px; }
+      /* the pill: 5 REASONS WHY + arrow */
+      #pill { position: absolute; left: 0; top: 1208px; width: 1080px; height: 84px; display: flex; justify-content: center; }
+      #pbox { position: relative; height: 84px; box-sizing: border-box; padding: 0 38px 0 42px; border-radius: 42px; display: flex; align-items: center; gap: 18px;
+        overflow: hidden; border: 1.5px solid rgba(240, 213, 143, 0.75);
+        background: linear-gradient(180deg, rgba(30, 40, 78, 0.7) 0%, rgba(9, 16, 38, 0.78) 100%);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 247, 222, 0.24), 0 0 30px rgba(232, 196, 120, 0.18);
+        -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+      #ptm { position: relative; height: 48px; overflow: hidden; }
+      #ptx { padding-top: 4px; font-family: var(--tw-sans); font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.02em; white-space: nowrap;
+        background: linear-gradient(180deg, #fff6d8 0%, #f0d58f 34%, #cfa75a 62%, #a57f3a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      #parrow { display: block; width: 30px; height: 40px; overflow: visible; }
+      #psheen { position: absolute; left: 0; top: -10px; width: 120px; height: 104px;
+        background: linear-gradient(90deg, rgba(255, 247, 222, 0) 0%, rgba(255, 247, 222, 0.22) 50%, rgba(255, 247, 222, 0) 100%); }
+      /* the band's two edges, blown apart on the drop */
+      .blast { position: absolute; left: 0; width: 1080px; height: 4px; opacity: 0;
+        background: linear-gradient(90deg, rgba(255, 240, 200, 0) 0%, rgba(255, 244, 214, 0.9) 18%, #fffaf0 50%, rgba(255, 244, 214, 0.9) 82%, rgba(255, 240, 200, 0) 100%);
+        box-shadow: 0 0 16px rgba(255, 220, 150, 0.85); }
+    </style>
   </head>
-  <body style="margin:0;background:#000">
-    <!-- T0 = this scene's global start (reel seconds) = startFrame / 30. DUR = frames / 30. -->
-    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.1" data-width="1080" data-height="1920">
-      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.1" data-track-index="0">
-        <div id="ringwrap" class="why-layer"></div>
-        <div class="why-kicker"><span class="n why-gold">01</span><span class="w">Low tax</span></div>
-        <div class="why-head" id="head">Corporate tax</div>
-        <div class="why-num why-gold" id="num">17%</div>
-        <div class="why-label" id="label">Flat corporate tax rate</div>
-        <div class="why-foot" id="foot">Source: IRAS</div>
+  <body style="margin: 0; background: #000">
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.133333" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.133333" data-track-index="0">
+        <canvas id="globe" width="1080" height="1920" data-layout-ignore></canvas>
+        <div id="content" class="full">
+          <div id="rays" data-layout-ignore></div>
+          <div id="burst" data-layout-ignore></div>
+          <div id="sky" data-layout-ignore></div>
+        </div>
+        <!-- the hook's #1 card, exactly as the hook leaves it (the camera has pushed in 1.5x) -->
+        <div id="cam" class="full">
+          <div id="hero" class="card hero" style="top: 565px">
+            <div class="glow"></div>
+            <div class="glass"></div>
+          </div>
+        </div>
+        <svg id="shock" class="full" viewBox="0 0 1080 1920" width="1080" height="1920" style="overflow: visible" aria-hidden="true" data-layout-ignore>
+          <defs><filter id="shb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12" /></filter></defs>
+          <circle id="shA2" cx="540" cy="760" r="40" fill="none" stroke="rgba(255,226,160,0.8)" stroke-width="30" filter="url(#shb)" opacity="0" />
+          <circle id="shA" cx="540" cy="760" r="40" fill="none" stroke="#fff3d6" stroke-width="12" opacity="0" />
+          <circle id="shB" cx="540" cy="760" r="30" fill="none" stroke="#f0d58f" stroke-width="5" opacity="0" />
+        </svg>
+        <div id="content2" class="full">
+          <div id="plate" data-layout-ignore></div>
+          <div id="flare" data-layout-ignore></div>
+          <div id="wordwrap">
+            <div id="word" class="sg-word gold-metal" data-layout-allow-overflow data-layout-allow-occlusion>SINGAPORE<span id="wsheen" class="sg-word" style="left: 0; top: 0" data-layout-allow-occlusion>SINGAPORE</span></div>
+          </div>
+          <div class="lm" id="l1m"><div class="lt" id="l1" data-layout-allow-occlusion><span class="g" data-layout-allow-occlusion>#1</span> MOST COMPETITIVE ECONOMY</div></div>
+          <div class="lm" id="s1m"><div class="st" id="s1" data-layout-allow-occlusion>IMD World Competitiveness Ranking 2026</div></div>
+          <div class="lm" id="l2m"><div class="lt" id="l2" data-layout-allow-occlusion><span class="g" data-layout-allow-occlusion>#1</span> FREEST ECONOMY</div></div>
+          <div class="lm" id="s2m"><div class="st" id="s2" data-layout-allow-occlusion>Heritage Index of Economic Freedom 2026</div></div>
+        </div>
+        <div id="medal">
+          <div class="face"><div class="engr"></div><div class="num" data-layout-allow-occlusion>#1</div><div class="shine" data-layout-ignore></div></div>
+        </div>
+        <div id="ringwrap" class="full"></div>
+        <svg id="rflash" class="full" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true" data-layout-ignore>
+          <defs><filter id="rfb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16" /></filter></defs>
+          <circle id="rfc" cx="540" cy="880" r="76" fill="none" stroke="rgba(255,228,168,0.9)" stroke-width="30" filter="url(#rfb)" opacity="0" />
+        </svg>
+        <div id="glint" data-layout-ignore><i></i><i></i></div>
+        <div id="pill">
+          <div id="pbox">
+            <div id="psheen" data-layout-ignore></div>
+            <div id="ptm"><div id="ptx" data-layout-allow-occlusion>5 REASONS WHY</div></div>
+            <svg id="parrow" viewBox="0 0 30 40" aria-hidden="true">
+              <defs><linearGradient id="pag" x1="0" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#fbefc8" /><stop offset="0.55" stop-color="#e8cb86" /><stop offset="1" stop-color="#b08a3e" /></linearGradient></defs>
+              <path d="M15 3 V34 M4 23 L15 35 L26 23" fill="none" stroke="url(#pag)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+        <canvas id="sparks" width="1080" height="1920" class="full" data-layout-ignore></canvas>
+        <div id="blT" class="blast" style="top: 645.5px" data-layout-ignore></div>
+        <div id="blB" class="blast" style="top: 870.5px" data-layout-ignore></div>
       </div>
     </div>
     <script>
-      var T0 = 8.2333, DUR = 4.1;
-      whyBG.mount(document.getElementById("stage"));
-      document.getElementById("ringwrap").innerHTML = whyRing.markup({ id: "ring" });
-      var tl = gsap.timeline({ paused: true });
-      whyBG.drive(tl, T0, DUR);
-      var gp = { p: 0 };
-      tl.to("#ring-track", { attr: { opacity: 1 }, duration: 0.3 }, 0);
-      tl.to(gp, { p: 0.17, duration: 1.0, ease: "power3.out", onUpdate: function () { whyRing.setGauge("ring", gp.p); } }, 0.05);
-      tl.fromTo("#num", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.05);
-      window.__timelines = window.__timelines || {};
-      window.__timelines["main"] = tl;
-      tl.seek(0);
+      (function () {
+        "use strict";
+        // ------------------------------------------------------------------ timing (local; reel = 4.1 + local)
+        var T0 = 4.1, DUR = 4.133333, END = 123 / 30;     // last frame at local 4.100
+        var DROP = 0.013, B2 = 0.527, SN1 = 1.041, B4 = 1.555, DB2 = 2.069, B6 = 2.584, SN2 = 3.098, OUT = 3.55, COL = 3.5, BLOOM_T = 3.85;
+        var W = OPEN.word, CAM = OPEN.cam;
+
+        var stage = document.getElementById("stage");
+        whyBG.mount(stage);
+        var tl = gsap.timeline({ paused: true });
+        whyBG.drive(tl, T0, DUR);
+
+        // ------------------------------------------------------------------ frame 0 = the hook's last frame
+        var gcv = document.getElementById("globe");
+        OPEN.globe.draw(gcv.getContext("2d"), OPEN.globe.END);           // the stopped world, 40 %
+        gsap.set("#cam", { scale: CAM.sEnd, y: CAM.yEnd, transformOrigin: CAM.ox + "px " + CAM.oy + "px" });
+        var heroGlow = document.querySelector("#hero .glow");
+        gsap.set(heroGlow, { opacity: 0.62 });
+        var word = document.getElementById("word");
+        word.style.left = W.left.toFixed(2) + "px"; word.style.top = W.top.toFixed(2) + "px";
+
+        // ring: whyRing markup; its thin circle starts as the medallion's rim
+        document.getElementById("ringwrap").innerHTML = whyRing.markup({ id: "ring" });
+        var thin = document.getElementById("ring-thin"), thinGlow = document.getElementById("ring-thinglow");
+        var MED = { x: 540, y: 560, r: 76 };
+
+        // ------------------------------------------------------------------ THE SLAM (4.113)
+        // the word punches, white-hot, and settles
+        tl.fromTo("#wordwrap", { scale: 1, transformOrigin: "540px 760px" }, { scale: 1.1, duration: 0.06, ease: "power2.out" }, DROP);
+        tl.to("#wordwrap", { scale: 1, duration: 0.62, ease: "back.out(2.6)", immediateRender: false }, DROP + 0.06);
+        tl.fromTo("#wordwrap", { filter: "brightness(1.85)" }, { filter: "brightness(1)", duration: 0.55, ease: "power2.out", immediateRender: false }, DROP);
+        // the band that framed it blows apart
+        tl.to("#hero", { opacity: 0, duration: 0.09, ease: "power1.in" }, DROP);
+        tl.fromTo("#blT", { opacity: 1, y: 0 }, { opacity: 0, y: -170, duration: 0.42, ease: "expo.out", immediateRender: false }, DROP);
+        tl.fromTo("#blB", { opacity: 1, y: 0 }, { opacity: 0, y: 170, duration: 0.42, ease: "expo.out", immediateRender: false }, DROP);
+        // the world drops away
+        tl.to(gcv, { y: 340, opacity: 0, duration: 0.5, ease: "power2.in" }, DROP);
+        // gold-white burst, anamorphic streak, a dark plate so the gold holds
+        tl.fromTo("#burst", { scale: 0.45 }, { scale: 1.12, duration: 0.5, ease: "expo.out", immediateRender: false }, DROP);
+        tl.fromTo("#burst", { opacity: 0 }, { opacity: 1, duration: 0.03, ease: "power1.out", immediateRender: false }, DROP);
+        tl.to("#burst", { opacity: 0.3, duration: 1.2, ease: "power2.out", immediateRender: false }, DROP + 0.05);
+        tl.fromTo("#flare", { opacity: 1, scaleX: 0.25 }, { opacity: 0, scaleX: 1.25, duration: 0.5, ease: "power2.out", immediateRender: false }, DROP);
+        tl.fromTo("#plate", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out", immediateRender: false }, DROP + 0.02);
+        // shockwave from (540, 760)
+        tl.fromTo("#shA", { attr: { r: 60, "stroke-width": 8, opacity: 0.95 } }, { attr: { r: 1180, "stroke-width": 1, opacity: 0 }, duration: 0.78, ease: "expo.out", immediateRender: false }, DROP);
+        tl.fromTo("#shA2", { attr: { r: 60, opacity: 0.75 } }, { attr: { r: 1100, opacity: 0 }, duration: 0.7, ease: "expo.out", immediateRender: false }, DROP);
+        tl.fromTo("#shB", { attr: { r: 30, "stroke-width": 6, opacity: 0.85 } }, { attr: { r: 720, "stroke-width": 1, opacity: 0 }, duration: 0.6, ease: "expo.out", immediateRender: false }, DROP + 0.07);
+        // light rays, turning slowly for the rest of the scene
+        tl.fromTo("#rays", { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "power1.out", immediateRender: false }, DROP);
+        tl.to("#rays", { opacity: 0.42, duration: 1.1, ease: "power2.out", immediateRender: false }, DROP + 0.08);
+        tl.fromTo("#rays", { rotation: 0 }, { rotation: 26, duration: OUT + 0.3 - DROP, ease: "none", immediateRender: false }, DROP);
+
+        // ~60 gold sparks: seeded, drag, a little gravity, fading
+        var SP = [], R = OPEN.mulberry32(41130);
+        for (var i = 0; i < 60; i++) {
+          var u = R() - 0.5, ang = R() * Math.PI * 2, spd = 560 + 1600 * Math.pow(R(), 1.6);
+          SP.push({ ox: 540 + u * 780 * (0.4 + 0.6 * R()), oy: 760 + (R() - 0.5) * 70, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.85 - 120,
+            k: 2.4 + 2.2 * R(), g: 300 + 380 * R(), life: 0.55 + 0.85 * R(), sz: 1.3 + 2.6 * R(), dl: R() * 0.06 });
+        }
+        var scv = document.getElementById("sparks"), sx = scv.getContext("2d");
+        function spos(s, a) { var f = (1 - Math.exp(-s.k * a)) / s.k; return [s.ox + s.vx * f, s.oy + s.vy * f + 0.5 * s.g * a * a]; }
+        // the collapse: light streaks pulled into the ring's centre (3.50-3.82)
+        var SU = [], R2 = OPEN.mulberry32(77120);
+        for (var j = 0; j < 40; j++) SU.push({ th: R2() * Math.PI * 2, st: COL + 0.2 * R2(), du: 0.16 + 0.1 * R2(), r0: 560 + 420 * R2(),
+          len: 120 + 220 * R2(), w: 1.2 + 2.2 * R2(), a: 0.35 + 0.5 * R2() });
+        // the bloom: the medallion's disc breaks into gold dust that flies out to the ring (3.85-4.06)
+        var DU = [], R3 = OPEN.mulberry32(88001);
+        for (var j2 = 0; j2 < 34; j2++) DU.push({ th: R3() * Math.PI * 2, r0: 10 + 50 * R3(), r1: 250 + 90 * R3(), sz: 1.4 + 2.2 * R3(), dl: 0.04 * R3() });
+        function eo(x) { return 1 - Math.pow(1 - x, 3); }
+        function drawExtras(t) {
+          var n, k;
+          if (t > COL && t < COL + 0.5) {
+            for (n = 0; n < SU.length; n++) {
+              var su = SU[n], u = (t - su.st) / su.du;
+              if (u <= 0 || u >= 1) continue;
+              var rh = su.r0 * (1 - u * u), rt = rh + su.len * Math.sin(Math.PI * u), al = su.a * Math.sin(Math.PI * u);
+              var c = Math.cos(su.th), sn = Math.sin(su.th);
+              sx.strokeStyle = "rgba(255,238,200," + al.toFixed(3) + ")"; sx.lineWidth = su.w;
+              sx.beginPath(); sx.moveTo(540 + c * rt, 880 + sn * rt); sx.lineTo(540 + c * rh, 880 + sn * rh); sx.stroke();
+            }
+          }
+          if (t > BLOOM_T && t < BLOOM_T + 0.25) {
+            for (k = 0; k < DU.length; k++) {
+              var du = DU[k], v = (t - BLOOM_T - du.dl) / 0.2;
+              if (v <= 0 || v >= 1) continue;
+              var rr = du.r0 + (du.r1 - du.r0) * eo(v), rq = du.r0 + (du.r1 - du.r0) * eo(Math.max(0, v - 0.12)), al2 = Math.sin(Math.PI * v) * 0.9;
+              var c2 = Math.cos(du.th), s2 = Math.sin(du.th);
+              sx.strokeStyle = "rgba(255,240,205," + al2.toFixed(3) + ")"; sx.lineWidth = du.sz;
+              sx.beginPath(); sx.moveTo(540 + c2 * rq, 880 + s2 * rq); sx.lineTo(540 + c2 * rr, 880 + s2 * rr); sx.stroke();
+            }
+          }
+        }
+        function drawSparks(t) {
+          sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, 1080, 1920);
+          sx.globalCompositeOperation = "lighter"; sx.lineCap = "round";
+          drawExtras(t);
+          var a0 = t - DROP;
+          if (a0 <= 0 || a0 > 1.6) return;
+          sx.globalCompositeOperation = "lighter"; sx.lineCap = "round";
+          for (var n = 0; n < SP.length; n++) {
+            var s = SP[n], a = a0 - s.dl;
+            if (a <= 0 || a >= s.life) continue;
+            var p = spos(s, a), q = spos(s, Math.max(0, a - 0.024)), fd = 1 - a / s.life;
+            var al = Math.pow(fd, 1.3) * Math.min(1, a / 0.025);
+            var r = 255, gg = Math.round(246 - 50 * (1 - fd)), b = Math.round(228 - 120 * (1 - fd));
+            sx.strokeStyle = "rgba(" + r + "," + gg + "," + b + "," + (0.28 * al).toFixed(3) + ")";
+            sx.lineWidth = s.sz * 3.2; sx.beginPath(); sx.moveTo(q[0], q[1]); sx.lineTo(p[0], p[1]); sx.stroke();
+            sx.strokeStyle = "rgba(" + r + "," + gg + "," + b + "," + al.toFixed(3) + ")";
+            sx.lineWidth = s.sz * (0.55 + 0.45 * fd); sx.beginPath(); sx.moveTo(q[0], q[1]); sx.lineTo(p[0], p[1]); sx.stroke();
+          }
+        }
+        var spx = { t: 0 };
+        tl.to(spx, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { drawSparks(spx.t); } }, 0);
+        drawSparks(0);
+
+        // ------------------------------------------------------------------ 0.10: the #1 medallion pops above the word
+        gsap.set(thin, { attr: { cx: MED.x, cy: MED.y, r: 0 } });
+        gsap.set(thinGlow, { attr: { cx: MED.x, cy: MED.y, r: 0 } });
+        tl.fromTo("#medal", { scale: 0.2, rotationY: 110, transformPerspective: 700, opacity: 0, transformOrigin: "66px 66px" },
+          { scale: 1, rotationY: 0, opacity: 1, duration: 0.55, ease: "back.out(2.0)" }, 0.10);
+        tl.fromTo([thin, thinGlow], { attr: { r: 0 } }, { attr: { r: MED.r }, duration: 0.5, ease: "back.out(2.4)", immediateRender: false }, 0.12);
+        // its shine, on the beat
+        tl.fromTo("#medal .shine", { x: -90, rotation: 22 }, { x: 170, rotation: 22, duration: 0.42, ease: "power2.inOut" }, 0.39);   // crosses the disc at 0.6
+        // a glint on its rim at 2.584
+        tl.fromTo("#glint", { opacity: 0, scale: 0.1, rotation: -20, transformOrigin: "60px 60px" },
+          { opacity: 1, scale: 1, rotation: 25, duration: 0.14, ease: "expo.out" }, B6 - 0.02);
+        tl.to("#glint", { opacity: 0, scale: 0.2, rotation: 70, duration: 0.4, ease: "power2.in", immediateRender: false }, B6 + 0.12);
+
+        // ------------------------------------------------------------------ 0.25-1.6: the skyline draws itself on
+        var SK = 0.9, sky = document.getElementById("sky");
+        sky.innerHTML = sgSkylineSVG({ id: "sgk", strokeWidth: 2.4 / SK });
+        var ssvg = sky.querySelector("svg");
+        ssvg.setAttribute("width", (1065 * SK).toFixed(1)); ssvg.setAttribute("height", (334 * SK).toFixed(1));
+        sky.style.left = (540 - SK * (24 + 508.5)).toFixed(2) + "px"; sky.style.top = (1540 - SK * 328).toFixed(2) + "px";
+        var strokes = sgSkylinePrep(ssvg);
+        var EL0 = { cbd: 0, flyer: 256, lotus: 470, mbs: 543, trees: 855 };
+        strokes.forEach(function (s) {
+          var x = EL0[s.el] + 20 * s.k, d = Math.min(1, Math.abs(x - 508) / 508);
+          var st = 0.25 + 0.62 * d + (s.ph === 1 ? 0.18 : s.ph === 2 ? 0.34 : 0), du = s.ph === 0 ? 0.48 : 0.3;
+          tl.fromTo(s.path, { strokeDashoffset: s.len }, { strokeDashoffset: 0, duration: du, ease: "power2.out" }, st);
+        });
+        tl.fromTo(ssvg.querySelector(".sg-fills"), { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 1.1);
+
+        // ------------------------------------------------------------------ the labels: masked rises on the snare and the downbeat
+        function place(mId, capY, f, padT, padB) {
+          var m = document.getElementById(mId);
+          m.style.top = (capY - 0.51 * f - padT).toFixed(2) + "px"; m.style.height = (padT + padB).toFixed(2) + "px";
+          m.firstElementChild.style.paddingTop = padT + "px";
+        }
+        place("l1m", 900, 50, 10, 10 + 0.9 * 50); place("s1m", 958, 24, 8, 8 + 1.12 * 24);
+        place("l2m", 1060, 50, 10, 10 + 0.9 * 50); place("s2m", 1118, 24, 8, 8 + 1.12 * 24);
+        function rise(id, t0, blur) {
+          tl.fromTo(id, { yPercent: 115, filter: "blur(" + blur + "px)" }, { yPercent: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, t0);
+        }
+        rise("#l1", SN1 - 0.06, 8); rise("#s1", SN1 + 0.05, 5);
+        rise("#l2", DB2 - 0.06, 8); rise("#s2", DB2 + 0.05, 5);
+        // a light sweep across SINGAPORE on beat 4
+        tl.fromTo("#wsheen", { backgroundPosition: "125% 0%" }, { backgroundPosition: "-25% 0%", duration: 0.6, ease: "power2.inOut" }, B4 - 0.08);
+
+        // ------------------------------------------------------------------ 3.098: 5 REASONS WHY (the open loop)
+        tl.fromTo("#pbox", { scale: 0.55 }, { scale: 1, duration: 0.42, ease: "back.out(2.2)" }, SN2 - 0.04);
+        tl.fromTo("#pbox", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power2.out" }, SN2 - 0.04);
+        tl.set("#pbox", { filter: "none" }, SN2 + 0.4);
+        tl.fromTo("#ptx", { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "expo.out" }, SN2);
+        tl.fromTo("#parrow", { y: -26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "expo.out" }, SN2 + 0.05);
+        tl.fromTo("#psheen", { x: -140, skewX: -18 }, { x: 560, duration: 0.55, ease: "power2.inOut" }, SN2 + 0.1);
+        tl.to("#parrow", { y: 12, duration: 0.13, ease: "power2.in", immediateRender: false }, 3.45);   // the arrow bobs once
+        tl.to("#parrow", { y: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 3.58);
+
+        // ------------------------------------------------------------------ a slow push while it all holds
+        tl.fromTo(["#content", "#content2"], { scale: 1, transformOrigin: "540px 880px" }, { scale: 1.025, duration: OUT - 0.4, ease: "sine.inOut" }, 0.4);
+
+        // ------------------------------------------------------------------ 3.55-4.10: everything collapses; the medallion becomes THE RING
+        tl.fromTo("#content2", { opacity: 1, filter: "blur(0px)" }, { scale: 0.3, opacity: 0, filter: "blur(14px)", duration: 0.27, ease: "power2.in", immediateRender: false }, COL + 0.02);
+        tl.fromTo("#content", { opacity: 1, filter: "blur(0px)" }, { scale: 0.3, opacity: 0, filter: "blur(12px)", duration: 0.27, ease: "power2.in", immediateRender: false }, COL);
+        // the medallion falls to the ring's centre on the beat (the rim travels with it) ...
+        var FALL = 3.6, FLY = 0.25;
+        tl.to("#medal", { y: 880 - MED.y, duration: FLY, ease: "power3.inOut", immediateRender: false }, FALL);
+        tl.to([thin, thinGlow], { attr: { cy: 880 }, duration: FLY, ease: "power3.inOut", immediateRender: false }, FALL);
+        // ... its disc dissolves and its rim opens out into the ring
+        var BLOOM = FALL + FLY;
+        tl.fromTo("#medal", { opacity: 1, filter: "blur(0px)" }, { scale: 1.9, opacity: 0, filter: "blur(10px)", duration: 0.18, ease: "power2.out", immediateRender: false }, BLOOM);
+        tl.to([thin, thinGlow], { attr: { r: 300 }, duration: 0.23, ease: "expo.out", immediateRender: false }, BLOOM);
+        tl.fromTo("#rfc", { attr: { r: MED.r, opacity: 0.95 } }, { attr: { r: 300, opacity: 0 }, duration: 0.23, ease: "power2.out", immediateRender: false }, BLOOM);
+        // the pill goes last, so it has been readable since 3.17
+        tl.fromTo("#pbox", { y: 0, opacity: 1, filter: "blur(0px)" }, { y: 40, opacity: 0, filter: "blur(8px)", duration: 0.1, ease: "power2.in", immediateRender: false }, 3.96);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
     </script>
   </body>
 </html>

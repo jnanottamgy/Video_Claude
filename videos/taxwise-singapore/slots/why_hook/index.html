@@ -4,38 +4,321 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
     <script src="./vendor/gsap.min.js"></script>
-    <!-- design/ links to videos/taxwise-singapore/design: fonts, tokens, the TW mark, and the reel's shared bg/ring/layout -->
+    <!-- design/ links to videos/taxwise-singapore/design: fonts, tokens, the reel's shared bg/ring/layout -->
     <link rel="stylesheet" href="./design/taxwise.css" />
     <link rel="stylesheet" href="./design/why.css" />
-    <script src="./design/tw-mark.js"></script>
+    <link rel="stylesheet" href="./assets/opening.css" />
     <script src="./design/why-bg.js"></script>
-    <script src="./design/why-ring.js"></script>
+    <!-- land dot matrix (Natural Earth via slots/globe, see assets/LICENSE-world-atlas) -->
+    <script src="./assets/globe-data.js"></script>
+    <script src="./assets/opening.js"></script>
+    <style>
+      #globe { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      /* the question: one line wrapper (punch) > one mask (masked rise) > absolutely placed words (they re-flow into the title) */
+      .ql { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .qm { position: absolute; left: 0; width: 1080px; overflow: hidden; }
+      .qw { position: absolute; top: 0; font-family: var(--tw-sans); font-weight: 900; line-height: 1; white-space: nowrap; transform-origin: 0 0; }
+      .qw.iv { color: var(--tw-ivory); text-shadow: 0 6px 30px rgba(2, 4, 10, 0.55); }
+      .qw .sh { position: absolute; left: 0; top: 0; color: transparent;
+        background: linear-gradient(100deg, rgba(255, 250, 232, 0) 40%, rgba(255, 252, 240, 0.95) 50%, rgba(255, 250, 232, 0) 60%);
+        background-size: 300% 100%; background-repeat: no-repeat; background-position: 120% 0;
+        -webkit-background-clip: text; background-clip: text; }
+      /* the list header */
+      #hdr { position: absolute; left: 0; right: 0; top: 503px; height: 34px; display: flex; justify-content: center; align-items: center; }
+      #hdrt { display: flex; align-items: center; white-space: nowrap; margin-right: -0.14em; font-size: 28px; }
+      #hdrt span { display: block; font-family: var(--tw-sans); font-weight: 600; font-size: 28px; line-height: 1; letter-spacing: 0.14em;
+        background: linear-gradient(180deg, #fbefc8 0%, #e8cb86 45%, #c9a35a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      #hdrt span.sp { width: 0.26em; }
+      .runner { position: absolute; left: 0; top: 0; overflow: visible; }
+      /* the sun just breaking over the horizon at the centre line (540, 900) */
+      #sun { position: absolute; left: 0; top: 700px; width: 1080px; height: 400px; }
+      #sun .halo { position: absolute; left: 190px; top: 80px; width: 700px; height: 240px;
+        background: radial-gradient(50% 50% at 50% 50%, rgba(255, 236, 196, 0.55) 0%, rgba(244, 210, 140, 0.22) 30%, rgba(232, 196, 120, 0.06) 60%, rgba(232, 196, 120, 0) 80%); }
+      #sun .streak { position: absolute; left: -180px; top: 193px; width: 1440px; height: 14px;
+        background: radial-gradient(50% 50% at 50% 50%, rgba(255, 252, 240, 0.95) 0%, rgba(255, 232, 180, 0.5) 16%, rgba(240, 205, 130, 0.12) 50%, rgba(240, 205, 130, 0) 100%); }
+      #sun .core { position: absolute; left: 510px; top: 182px; width: 60px; height: 36px;
+        background: radial-gradient(50% 50% at 50% 50%, #ffffff 0%, rgba(255, 246, 222, 0.9) 30%, rgba(255, 226, 160, 0.3) 65%, rgba(255, 226, 160, 0) 100%); }
+    </style>
   </head>
-  <body style="margin:0;background:#000">
-    <!-- T0 = this scene's global start (reel seconds) = startFrame / 30. DUR = frames / 30. -->
-    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.1" data-width="1080" data-height="1920">
-      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.1" data-track-index="0">
-        <div id="ringwrap" class="why-layer"></div>
-        <div class="why-kicker"><span class="n why-gold">01</span><span class="w">Low tax</span></div>
-        <div class="why-head" id="head">Corporate tax</div>
-        <div class="why-num why-gold" id="num">17%</div>
-        <div class="why-label" id="label">Flat corporate tax rate</div>
-        <div class="why-foot" id="foot">Source: IRAS</div>
+  <body style="margin: 0; background: #000">
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.100000" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.100000" data-track-index="0">
+        <canvas id="globe" width="1080" height="1920" data-layout-ignore></canvas>
+        <div id="sun" data-layout-ignore><div class="halo"></div><div class="streak"></div><div class="core"></div></div>
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+          <defs>
+            <filter id="mb3" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur id="mb3g" stdDeviation="0 0" /></filter>
+            <filter id="mb2" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur id="mb2g" stdDeviation="0 0" /></filter>
+            <filter id="mb1" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur id="mb1g" stdDeviation="0 0" /></filter>
+          </defs>
+        </svg>
+        <div id="cam" class="why-layer">
+          <div id="world" class="why-layer">
+            <div id="q" class="why-layer"></div>
+            <div id="hdr"><div id="hdrt"></div></div>
+            <div id="c3" class="card" style="top: 945px">
+              <div class="glass"><div class="sheen" data-layout-ignore></div><div class="sweep" data-layout-ignore></div></div>
+              <div class="rank why-gold">#3</div>
+              <div class="rule"></div>
+              <div class="name">SWITZERLAND</div>
+            </div>
+            <div id="c2" class="card" style="top: 755px">
+              <div class="glass"><div class="sheen" data-layout-ignore></div><div class="sweep" data-layout-ignore></div></div>
+              <div class="rank why-gold">#2</div>
+              <div class="rule"></div>
+              <div class="name">HONG KONG</div>
+            </div>
+          </div>
+          <div id="hero" class="card hero" style="top: 565px">
+            <div class="glow"></div>
+            <div class="glass"><div class="sheen" data-layout-ignore></div><div class="sweep" data-layout-ignore></div></div>
+            <svg class="runner" viewBox="0 0 900 150" width="900" height="150" aria-hidden="true">
+              <defs><filter id="rgl" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="5" /></filter></defs>
+              <rect class="rr" x="0.75" y="0.75" width="898.5" height="148.5" rx="25.25" fill="none" stroke="rgba(255,226,160,0.95)" stroke-width="7"
+                pathLength="1000" stroke-dasharray="120 380" filter="url(#rgl)" />
+              <rect class="rr" x="0.75" y="0.75" width="898.5" height="148.5" rx="25.25" fill="none" stroke="#fffaf0" stroke-width="2.2"
+                pathLength="1000" stroke-dasharray="80 420" />
+            </svg>
+            <div class="rank why-gold">#1</div>
+            <div class="rule"></div>
+            <div class="slots" id="slots"></div>
+          </div>
+        </div>
       </div>
     </div>
     <script>
-      var T0 = 8.2333, DUR = 4.1;
-      whyBG.mount(document.getElementById("stage"));
-      document.getElementById("ringwrap").innerHTML = whyRing.markup({ id: "ring" });
-      var tl = gsap.timeline({ paused: true });
-      whyBG.drive(tl, T0, DUR);
-      var gp = { p: 0 };
-      tl.to("#ring-track", { attr: { opacity: 1 }, duration: 0.3 }, 0);
-      tl.to(gp, { p: 0.17, duration: 1.0, ease: "power3.out", onUpdate: function () { whyRing.setGauge("ring", gp.p); } }, 0.05);
-      tl.fromTo("#num", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.05);
-      window.__timelines = window.__timelines || {};
-      window.__timelines["main"] = tl;
-      tl.seek(0);
+      (function () {
+        "use strict";
+        // ------------------------------------------------------------------ timing (local = reel seconds; T0 = 0)
+        var T0 = 0, DUR = 4.1;
+        var B1 = 0.514, B2 = 1.028, B3 = 1.542, B4 = 2.056, B5 = 2.571, B6 = 3.085, SIL = 3.599, LASTF = 122;
+        var W = OPEN.word, CAM = OPEN.cam;
+
+        var stage = document.getElementById("stage");
+        whyBG.mount(stage);
+        var tl = gsap.timeline({ paused: true });
+        whyBG.drive(tl, T0, DUR);
+
+        // ------------------------------------------------------------------ the horizon globe (per frame)
+        var gcv = document.getElementById("globe"), gctx = gcv.getContext("2d");
+        var gpx = { t: 0 };
+        function drawGlobe(t) { OPEN.globe.draw(gctx, OPEN.globe.stateAt(t)); }
+        tl.to(gpx, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { drawGlobe(gpx.t); } }, 0);
+        drawGlobe(0);
+        // the silence: it stops dead and dims
+        tl.fromTo(gcv, { opacity: 1 }, { opacity: OPEN.globe.DIM, duration: 0.12, ease: "power2.out" }, SIL);
+
+        // the sunrise on the horizon: bright on frame 0, breathing down as the question builds, gone before the list
+        tl.fromTo("#sun", { scaleX: 1, transformOrigin: "540px 200px" }, { scaleX: 1.12, duration: 1.45, ease: "sine.out" }, 0);
+        tl.fromTo("#sun", { opacity: 1 }, { opacity: 0.55, duration: 0.95, ease: "sine.out" }, 0);
+        tl.fromTo("#sun .core", { scale: 1.25, transformOrigin: "30px 18px" }, { scale: 0.9, duration: 0.5, ease: "power2.out" }, 0);
+        tl.to("#sun", { opacity: 0.8, duration: 0.08, ease: "power2.out", immediateRender: false }, B2 - 0.02);
+        tl.to("#sun", { opacity: 0.0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, B3);
+
+        // ------------------------------------------------------------------ the question, laid out twice
+        var QW = [["WHERE", 408.61], ["SHOULD", 453.61], ["YOU", 231.2], ["BUILD", 335], ["YOUR", 305.7], ["BUSINESS", 535.5], ["IN", 115.41], ["2026?", 316.5]];
+        var LINES = [[0, 1, 2], [3, 4, 5], [6, 7]], TLINES = [[0, 1, 2, 3], [4, 5, 6, 7]];
+        var GAP = 0.24, JW = 900, CAPC = 0.51, TF = 58;
+        function lineF(ix) { var s = 0; ix.forEach(function (k) { s += QW[k][1]; }); return JW / (s / 100 + GAP * (ix.length - 1)); }
+        function layX(ix, f) {
+          var tot = 0; ix.forEach(function (k, n) { tot += QW[k][1] / 100 * f + (n ? GAP * f : 0); });
+          var x = 540 - tot / 2, out = {};
+          ix.forEach(function (k, n) { if (n) x += GAP * f; out[k] = x; x += QW[k][1] / 100 * f; });
+          return out;
+        }
+        var LF = LINES.map(lineF);                        // ~78.9, 73.5, 197.4 px: a justified block 900 px wide
+        var capY = [], y = 600;                           // cap tops: 600 ...
+        LF.forEach(function (f, k) { capY.push(y + 0.35 * f); y += 0.70 * f + (k === 0 ? 24 : 30); });   // -> cap centres
+        var X3 = {}, XT = {};
+        LINES.forEach(function (ix, k) { var o = layX(ix, LF[k]); for (var j in o) X3[j] = o[j]; });
+        TLINES.forEach(function (ix) { var o = layX(ix, TF); for (var j in o) XT[j] = o[j]; });
+        var TCAP = [372, 372 + 0.70 * TF + 26];          // the title's cap centres (y 352-459)
+
+        var qEl = document.getElementById("q"), words = [], lineEls = [], maskEls = [];
+        LINES.forEach(function (ix, k) {
+          var f = LF[k], boxTop = capY[k] - CAPC * f, pad = 0.3 * f;
+          var ql = document.createElement("div"); ql.className = "ql";
+          var qm = document.createElement("div"); qm.className = "qm";
+          qm.style.top = (boxTop - pad).toFixed(2) + "px"; qm.style.height = (pad + 0.90 * f).toFixed(2) + "px";
+          ql.appendChild(qm); qEl.appendChild(ql); lineEls.push(ql); maskEls.push(qm);
+          ix.forEach(function (wi) {
+            var s = document.createElement("div");
+            var gold = wi === 7;
+            s.className = "qw " + (gold ? "gold-metal" : "iv");
+            s.textContent = QW[wi][0];
+            s.setAttribute("data-layout-allow-overflow", ""); s.setAttribute("data-layout-allow-occlusion", "");
+            s.style.fontSize = f.toFixed(3) + "px"; s.style.left = X3[wi].toFixed(2) + "px"; s.style.top = pad.toFixed(2) + "px";
+            if (gold) {
+              var sh = document.createElement("span"); sh.className = "sh"; sh.textContent = QW[wi][0];
+              sh.setAttribute("data-layout-allow-overflow", ""); sh.setAttribute("data-layout-allow-occlusion", ""); s.appendChild(sh);
+            }
+            qm.appendChild(s);
+            var tline = wi < 4 ? 0 : 1, tTop = TCAP[tline] - CAPC * TF;
+            words.push({ el: s, gold: gold, line: k, f: f, dx: XT[wi] - X3[wi], dy: tTop - boxTop, sc: TF / f });
+          });
+        });
+        // filters: ivory words take a plain blur; the gold word keeps its metal drop-shadows
+        var GSH = " drop-shadow(0px 3px 0px rgba(50,32,6,0.45)) drop-shadow(0px 0px 26px rgba(232,196,120,0.3))";
+        function fil(w, b) { return "blur(" + b + "px)" + (w.gold ? GSH : ""); }
+
+        // the block drifts toward camera, then settles as it flies up
+        tl.fromTo(qEl, { scale: 1, transformOrigin: "540px " + Math.round((capY[0] + capY[2]) / 2) + "px" }, { scale: 1.035, duration: 1.3, ease: "none" }, 0);
+        tl.to(qEl, { scale: 1, duration: 0.34, ease: "power2.inOut", immediateRender: false }, 1.3);
+
+        // line 1: already rising on frame 0, legible by ~0.15
+        words.forEach(function (w, i) {
+          if (w.line !== 0) return;
+          tl.fromTo(w.el, { yPercent: 8 + 4 * i, filter: fil(w, 3) }, { yPercent: 0, filter: fil(w, 0), duration: 0.36, ease: "expo.out" }, 0);
+        });
+        tl.fromTo(lineEls[0], { scale: 1.045, transformOrigin: "540px " + capY[0].toFixed(1) + "px" }, { scale: 1, duration: 0.45, ease: "power2.out" }, 0);
+        // lines 2 and 3 rise out of their line, two frames before the beat; a small punch on the beat
+        [[1, B1, 1.045, 0.42], [2, B2, 1.07, 0.26]].forEach(function (L) {
+          var k = L[0], tb = L[1], n = 0;
+          words.forEach(function (w) {
+            if (w.line !== k) return;
+            var st = tb - 0.07 + n * 0.022; n++;
+            tl.fromTo(w.el, { yPercent: 104, filter: fil(w, 9) }, { yPercent: 0, filter: fil(w, 0), duration: 0.5, ease: "expo.out" }, st);
+          });
+          tl.fromTo(lineEls[k], { scale: L[2], transformOrigin: "540px " + capY[k].toFixed(1) + "px" }, { scale: 1, duration: L[3], ease: "power2.out" }, tb);
+        });
+        // a light sweep across the gold 2026?
+        var sh = document.querySelector(".qw .sh");
+        tl.fromTo(sh, { backgroundPosition: "120% 0%" }, { backgroundPosition: "-20% 0%", duration: 0.45, ease: "power2.inOut" }, B2 + 0.1);
+
+        // ------------------------------------------------------------------ 1.542: the question flies up into the title
+        var FLY = 1.30;
+        maskEls.forEach(function (m) { tl.set(m, { overflow: "visible" }, FLY - 0.01); });
+        // order chosen so no two paths cross: line 1 up first, then YOUR BUSINESS under it, then BUILD over to the
+        // end of line 1, then IN 2026? to the end of line 2
+        // [x start, y start] after FLY. BUILD slides right before it rises, so it clears the end of line 2;
+        // 2026? leaves before IN, so IN never overtakes it
+        var WSTART = [[0, 0], [0.03, 0.03], [0.06, 0.06], [0.15, 0.19], [0.08, 0.08], [0.11, 0.11], [0.22, 0.22], [0.20, 0.20]], WDUR = 0.48;
+        words.forEach(function (w, wi) {
+          var st = FLY + WSTART[wi][1];
+          tl.to(w.el, { x: w.dx, duration: WDUR, ease: "expo.inOut", immediateRender: false }, FLY + WSTART[wi][0]);
+          tl.to(w.el, { y: w.dy, scale: w.sc, duration: WDUR, ease: "expo.inOut", immediateRender: false }, st);
+          tl.to(w.el, { filter: fil(w, 6), duration: WDUR / 2, ease: "power2.in", immediateRender: false }, st);
+          tl.to(w.el, { filter: fil(w, 0), duration: WDUR / 2, ease: "power2.out", immediateRender: false }, st + WDUR / 2);
+        });
+        // the list header tracks in under it
+        // tracking in, done with transforms: each glyph starts spread out by its distance from the centre
+        var HDR = 1.8;    // after the flying words have passed its line
+        var hdr = document.getElementById("hdrt"), HT = "WORLD COMPETITIVENESS RANKING \u00b7 IMD 2026", hch = [];
+        for (var hc = 0; hc < HT.length; hc++) {
+          var cs = document.createElement("span");
+          if (HT[hc] === " ") { cs.className = "sp"; cs.innerHTML = "&nbsp;"; } else cs.textContent = HT[hc];
+          cs.setAttribute("data-layout-allow-occlusion", "");
+          hdr.appendChild(cs); hch.push(cs);
+        }
+        hch.forEach(function (cs, n) {
+          var spread = (n - (hch.length - 1) / 2) * 0.38 * 28;
+          tl.fromTo(cs, { x: spread }, { x: 0, duration: 0.8, ease: "expo.out" }, HDR);
+        });
+        tl.fromTo(hdr, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, HDR);
+
+        // ------------------------------------------------------------------ the countdown cards slam in from the right
+        function slam(id, mb, tb) {
+          var card = document.getElementById(id), t0 = tb - 0.05;
+          tl.set(card, { filter: "url(#" + mb + ")" }, t0);
+          tl.fromTo("#" + mb + "g", { attr: { stdDeviation: "70 0" } }, { attr: { stdDeviation: "0 0" }, duration: 0.2, ease: "power2.out" }, t0);
+          tl.set(card, { filter: "none" }, t0 + 0.2);
+          tl.fromTo(card, { x: 1150, rotationY: -26, transformPerspective: 1600, transformOrigin: "0% 50%", opacity: 0 },
+            { x: -20, rotationY: 0, opacity: 1, duration: 0.26, ease: "expo.out" }, t0);
+          tl.to(card, { x: 0, duration: 0.34, ease: "power2.out", immediateRender: false }, t0 + 0.26);
+          var rank = card.querySelector(".rank"), name = card.querySelector(".name, .slots"), rule = card.querySelector(".rule");
+          tl.fromTo(rank, { scale: 1.45, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.42, ease: "back.out(2.2)" }, tb + 0.02);
+          tl.fromTo(rule, { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "expo.out" }, tb + 0.04);
+          if (name.classList.contains("name")) {
+            tl.fromTo(name, { x: 90, opacity: 0, filter: "blur(8px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, tb + 0.03);
+          }
+          tl.fromTo(card.querySelector(".sweep"), { x: 900 }, { x: -400, duration: 0.42, ease: "power2.inOut" }, tb + 0.02);
+          tl.fromTo(card.querySelector(".sheen"), { x: 900, skewX: -18 }, { x: -260, duration: 0.6, ease: "power2.out" }, tb + 0.05);
+          return card;
+        }
+        slam("c3", "mb3", B4);
+        slam("c2", "mb2", B5);
+        var hero = slam("hero", "mb1", B6);
+
+        // ------------------------------------------------------------------ 3.085: #1 is different
+        var glow = hero.querySelector(".glow");
+        tl.fromTo(glow, { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.18, ease: "power2.out" }, B6 + 0.02);
+        tl.to(glow, { opacity: 0.7, duration: 0.28, ease: "power2.inOut", immediateRender: false }, B6 + 0.2);
+        // the light runs around the gold border
+        var rr = hero.querySelectorAll(".rr");
+        tl.fromTo(rr, { strokeDashoffset: 0 }, { strokeDashoffset: -1150, duration: SIL + 0.4 - B6, ease: "power1.in" }, B6);
+        tl.fromTo(rr, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power1.out" }, B6 + 0.05);
+        tl.to(rr, { opacity: 0, duration: 0.14, ease: "power1.in", immediateRender: false }, 3.86);
+        // #3 / #2 step back
+        ["#c3", "#c2"].forEach(function (s) {
+          tl.fromTo(s, { opacity: 1, filter: "blur(0px)" }, { opacity: 0.35, filter: "blur(2.5px)", duration: 0.5, ease: "power2.out", immediateRender: false }, B6 + 0.03);
+        });
+        // the camera push, centred on the #1 card, carries on through the silence to the handoff framing
+        tl.fromTo("#cam", { scale: 1, y: 0, transformOrigin: CAM.ox + "px " + CAM.oy + "px" }, { scale: 1.12, duration: SIL - B6, ease: "power1.in" }, B6);
+        tl.to("#cam", { scale: CAM.sEnd, y: CAM.yEnd, duration: 4.04 - SIL, ease: "power3.out", immediateRender: false }, SIL);
+
+        // ------------------------------------------------------------------ 3.599: the silence
+        tl.to("#world", { opacity: 0, duration: 0.24, ease: "power2.out" }, SIL + 0.005);
+        tl.to([hero.querySelector(".rank"), hero.querySelector(".rule")], { opacity: 0, x: -60, duration: 0.2, ease: "power2.in" }, SIL + 0.1);
+        var slotsEl = document.getElementById("slots");
+        var nameLeftEnd = 450 - (W.width * CAM.nameF / W.F) / 2;   // the name centred in the card
+        tl.to(slotsEl, { x: nameLeftEnd - 244, duration: 0.42, ease: "power3.inOut" }, SIL + 0.01);
+        // heartbeat: lub-dub, then a steady glow
+        tl.to(glow, { opacity: 1, scale: 1.035, duration: 0.07, ease: "power2.out", immediateRender: false }, SIL + 0.03);
+        tl.to(glow, { opacity: 0.55, scale: 1.0, duration: 0.1, ease: "power2.in", immediateRender: false }, SIL + 0.10);
+        tl.to(glow, { opacity: 0.95, scale: 1.025, duration: 0.06, ease: "power2.out", immediateRender: false }, SIL + 0.21);
+        tl.to(glow, { opacity: 0.62, scale: 1.0, duration: 0.16, ease: "power2.out", immediateRender: false }, SIL + 0.27);
+
+        // ------------------------------------------------------------------ the scramble: 9 slots, seeded, slowing in the silence
+        var K = CAM.nameF / W.F, slots = [];
+        for (var i = 0; i < 9; i++) {
+          var sp = document.createElement("span");
+          sp.className = "slot gold-metal";
+          sp.setAttribute("data-layout-ignore", "");             // a scramble: texture, not reading
+          sp.style.left = (W.lefts[i] * K).toFixed(2) + "px"; sp.style.width = (W.adv[i] * K).toFixed(2) + "px";
+          slotsEl.appendChild(sp); slots.push(sp);
+        }
+        var LETTERS = "ABCDEFGHKLNOPQRSTUVXYZ";
+        function poolFor(s) {                                       // glyphs about as wide as the slot's real letter
+          if (s === 1) return "JLF";
+          var a = W.ADV[W.text[s]], out = "";
+          for (var q = 0; q < LETTERS.length; q++) { var c = LETTERS[q]; if (c !== W.text[s] && Math.abs(W.ADV[c] - a) <= 11) out += c; }
+          return out;
+        }
+        var CHANGES = [];
+        for (var f = 92; f <= 107; f++) CHANGES.push(f);          // every frame while the world spins
+        [108, 110, 112, 115, 118, 121].forEach(function (f2) { CHANGES.push(f2); });   // every 2, 3, then 4 frames
+        var GLY = [];                                               // GLY[k][slot]
+        CHANGES.forEach(function (f2, k) {
+          var row = [];
+          for (var s = 0; s < 9; s++) {
+            var pool = poolFor(s);
+            var c = pool[Math.floor(OPEN.hash(k * 131 + s * 17 + 7) * pool.length)];
+            if (k > 0 && c === GLY[k - 1][s]) c = pool[(pool.indexOf(c) + 1 + s) % pool.length];
+            row.push(c);
+          }
+          GLY.push(row);
+        });
+        function drawScramble(t) {
+          var fr = Math.round(t * 30), k = -1;
+          for (var j = 0; j < CHANGES.length; j++) if (CHANGES[j] <= fr) k = j;
+          for (var s = 0; s < 9; s++) {
+            var sp = slots[s];
+            if (k < 0) { sp.textContent = GLY[0][s]; sp.style.transform = "none"; sp.style.filter = "none"; continue; }
+            sp.textContent = GLY[k][s];
+            var fast = fr <= 107, tick = CHANGES[k] === fr;
+            var dy = fast ? 0 : (tick ? -0.11 : 0);
+            sp.style.transform = dy ? "translateY(" + (dy * 100).toFixed(1) + "%)" : "none";
+            sp.style.filter = fast ? "blur(1.3px)" : (tick ? "blur(1.1px)" : "none");
+          }
+        }
+        var spx = { t: 0 };
+        tl.to(spx, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { drawScramble(spx.t); } }, 0);
+        drawScramble(0);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
     </script>
   </body>
 </html>

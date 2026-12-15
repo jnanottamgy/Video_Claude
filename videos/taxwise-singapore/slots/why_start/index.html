@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="./vendor/gsap.min.js"></script>
+    <link rel="stylesheet" href="./design/taxwise.css" />
+    <link rel="stylesheet" href="./design/why.css" />
+    <link rel="stylesheet" href="./lib/bkit.css" />
+    <script src="./design/why-bg.js"></script>
+    <script src="./design/why-ring.js"></script>
+    <script src="./lib/bkit.js"></script>
+    <style>
+      #headB { font-size: 66px; top: 414px; }   /* "COMPANY REGISTRATION" stays on one line, clear of the crown */
+    </style>
+  </head>
+  <body style="margin:0;background:#000">
+    <!-- why_start: reel frames 494-616 (123), T0 = 16.466667, DUR = 4.1. Reason 03: the fill closes at 100%, the ring becomes a stopwatch (15 MIN), then retracts to the handoff ring. -->
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="4.1" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="4.1" data-track-index="0">
+        <div id="world" class="bk-layer">
+          <div id="Lfxb" class="bk-layer"></div>
+          <div id="Lring" class="bk-layer"></div>
+          <div id="Lfxa" class="bk-layer"></div>
+          <div id="Lnum" class="bk-layer"></div>
+          <div id="Lfxt" class="bk-layer"></div>
+          <div id="hud" class="bk-layer">
+            <div class="why-kicker bk-kicker" id="kick"><span class="n why-gold bk-kn">03</span><span class="bk-hair"></span><span class="bk-kwm"><span class="w bk-kw">Start fast</span></span></div>
+            <div class="why-head bk-head" id="headA"><span class="bk-m"><span class="bk-i">Foreign</span></span> <span class="bk-m"><span class="bk-i">ownership</span></span></div>
+            <div class="why-head bk-head" id="headB">Company registration</div>
+            <div class="why-label bk-label" id="labA"><div class="bk-lm"><span class="bk-i">Own all of your</span></div><div class="bk-lm"><span class="bk-i">Singapore company</span></div></div>
+            <div class="why-label bk-label" id="labB"><div class="bk-lm"><span class="bk-i">Usually approved</span></div><div class="bk-lm"><span class="bk-i">within 15 minutes*</span></div></div>
+            <div class="why-foot bk-foot" id="footA">At least one director must be ordinarily resident in Singapore. Source: ACRA</div>
+            <div class="why-foot bk-foot" id="footB">*After the fee is paid, when no referral to another agency is needed. Source: GoBusiness Singapore</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      var T0 = 16.466667, DUR = 4.1, LAST = 122 / 30;
+      // local beats: 0.499, 1.013 (snare), 1.528, 2.042 (downbeat), 2.556, 3.070 (snare), 3.584; 4.098 = the cut
+      var BT = { b1: 0.499, s1: 1.013, b3: 1.528, d2: 2.042, b5: 2.556, s2: 3.070, b7: 3.584 };
+      var E = BK.E, seg = BK.seg, lerp = BK.lerp, $ = function (id) { return document.getElementById(id); };
+
+      whyBG.mount($("stage"));
+      $("Lring").innerHTML = whyRing.markup({ id: "ring" });
+      var trackEl = $("ring-track");
+      var fx = BK.FX($("Lfxb"), $("Lfxa"), $("Lfxt"), { stopwatch: true });
+      var CAM = [$("Lfxb"), $("Lring"), $("Lfxa"), $("Lnum"), $("Lfxt")];
+      // 100%: a digital count (digits change, no scroll)
+      var n100 = new BK.Num($("Lnum"), { id: "n100", F: 220, cy: 880, track: 0.045, cells: [
+        { key: "hun", kind: "col" }, { key: "ten", kind: "col" }, { key: "one", kind: "col" },
+        { key: "pct", kind: "glyph", text: "%", size: 0.45, adv: 0.917, ink: [0.016, 0.901], pre: 0.035 }
+      ] });
+      // 15 MIN: the stopwatch readout, a touch lower so the hand sweeps clear above it
+      var nmin = new BK.Num($("Lnum"), { id: "nmin", F: 220, cy: 900, track: 0.035, cells: [
+        { key: "ten", kind: "col" }, { key: "one", kind: "col" },
+        { key: "min", kind: "glyph", text: "MIN", size: 0.38, adv: 2.108, ink: [0.057, 2.051], ls: 0.02, pre: 0.045 }
+      ] });
+      var kick = new BK.Kicker($("kick"));
+      var hA = BK.pieces($("headA")), lA = BK.pieces($("labA")), lB = BK.pieces($("labB"));
+
+      // the hand: appears at 12 (2.20), sweeps 12 -> 3 o'clock (2.30 -> 3.070) at a steady stopwatch pace, ticks, retracts (3.62)
+      var SW0 = 2.30, SWD = BT.s2 - SW0;
+      function softLin(x) { var a = 0.18; return x < a ? (x * x / (2 * a)) / (1 - a / 2) : (x - a / 2) / (1 - a / 2); }
+      function handDeg(t) {
+        var d = 90 * softLin(seg(t, SW0, SWD));
+        if (t >= BT.s2) { var k = t - BT.s2; d = 90 + 4.2 * Math.exp(-k / 0.06) * Math.sin(2 * Math.PI * k / 0.12); }
+        return d * (1 - E.p3io(seg(t, 3.62, 0.30)));
+      }
+      // when the count passes 10 minutes (the tens digit arrives)
+      var T10 = SW0; while (T10 < BT.s2 && handDeg(T10) < 60) T10 += 0.001;
+      function punch(t, t0) { return t < t0 - 0.02 ? 0 : 0.08 * Math.exp(-(t - t0) / 0.14); }
+      // the count reaches 100 (the hundreds digit pops in)
+      var T100 = 0; while (T100 < 1.2 && Math.round(BK.fillG(T100) * 100) < 100) T100 += 0.001;
+
+      function render(t) {
+        // ---- camera: pull back from the pushed-in handoff as the circle closes; a second pull reveals the stopwatch ----
+        var sw = 1 - 0.035 * E.p3o(seg(t, BT.d2, 0.5));
+        sw = lerp(sw, 1, E.p2io(seg(t, 3.60, 0.36)));
+        var tf = BK.camTf({ s: BK.fillCam(t) * sw });
+        for (var i = 0; i < CAM.length; i++) BK.S(CAM[i], "transform", tf);
+
+        // ---- the gauge: fill to the full circle (shared with why_zero), hold, rewind at 2.042, then ride the hand ----
+        var deg = handDeg(t), G;
+        if (t < BT.d2) G = BK.fillG(t);
+        else if (t < BT.d2 + 0.2) G = 1 - E.p3io(seg(t, BT.d2, 0.2));
+        else G = deg / 360;
+        BK.A(trackEl, "opacity", BK.f3(1 - E.p2io(seg(t, 3.80, 0.20))));
+        whyRing.setGauge("ring", G);
+        var close = BK.flash(t, BT.s1 - 0.012, 0.035, 0.30), tick = BK.flash(t, BT.s2 - 0.01, 0.03, 0.24);
+        var hk;
+        if (t < BT.s1) hk = BK.fillHeadK(t);
+        else if (t < BT.d2) hk = 0.5 + 1.1 * close;
+        else if (t < BT.d2 + 0.2) hk = 1.4 * BK.smooth(G / 0.01);
+        else hk = 0;   // during the stopwatch the hand carries the light
+        BK.headAt(fx, G, hk);
+
+        // the circle closes: the whole ring glows once (bloom + hot rim + a halo breathing outward), flare at 12
+        BK.A(fx.rimBloom, "opacity", BK.f3(0.9 * close)); BK.A(fx.rimHot, "opacity", BK.f3(0.85 * close));
+        var hx = seg(t, BT.s1 - 0.01, 0.6);
+        BK.A(fx.halo, "r", BK.f2(300 + 74 * E.p3o(hx))); BK.A(fx.halo, "stroke-width", BK.f2(7 * (1 - 0.75 * hx)));
+        BK.A(fx.halo, "opacity", BK.f3(hx > 0 && hx < 1 ? 0.75 * (1 - E.p2o(hx)) : 0));
+        var tp = BK.polar(0.25, 300);
+        if (close > 0.003) BK.flareAt(fx, 540, 580, close);
+        else if (tick > 0.003) BK.flareAt(fx, tp[0], tp[1], tick);
+        else BK.flareAt(fx, 0, 0, 0);
+        // 1.528: a comet of light runs once around the closed ring
+        var cx = seg(t, BT.b3, 0.46);
+        BK.cometAt(fx, E.p2io(cx), cx > 0 && cx < 1 ? 0.9 * Math.sin(Math.PI * cx) : 0, -9, 0.03);
+
+        // ---- the stopwatch: crown, ticks, hand ----
+        var cIn = seg(t, BT.d2 + 0.02, 0.26), cOut = seg(t, 3.62, 0.22);
+        var cdy = 50 * (1 - E.bo(cIn, 1.6)) + 50 * E.p3i(cOut);
+        BK.A(fx.crown, "opacity", cIn > 0 && cOut < 1 ? 1 : 0);
+        BK.A(fx.crown, "transform", "translate(0 " + BK.f2(cdy) + ")");
+        BK.A(fx.crownGlint, "opacity", BK.f3(0.55 * BK.flash(t, BT.d2 + 0.24, 0.03, 0.12)));
+        BK.ticksAt(fx, function (i) {
+          var d = E.p3o(seg(t, BT.d2 + 0.06 + (i / 60) * 0.30, 0.08)) * (1 - E.p3i(seg(t, BT.b7 + ((59 - i) / 60) * 0.24, 0.07)));
+          return { d: d, lit: (t >= SW0 && t < 3.62 && deg >= i * 6 - 0.01 && i > 0) || (i === 0 && t >= SW0 && t < 3.62) ? 1 : 0 };
+        });
+        var hIn = seg(t, 2.20, 0.16), hOut = seg(t, 3.76, 0.16);
+        BK.handAt(fx, deg, lerp(284, 168, E.p3o(hIn)) + (284 - 168) * E.p3i(hOut), seg(t, 2.20, 0.08) * (1 - seg(t, 3.84, 0.08)));
+
+        // ---- numbers ----
+        // 100%: a digital count tied to the gauge; the hundreds digit pops in on the snare
+        var ap = seg(t, 0.05, 0.17), ex = seg(t, BT.d2, 0.11);
+        var n = Math.min(100, Math.round(BK.fillG(t) * 100));
+        var w100 = E.p3o(seg(t, T100, 0.16));
+        var sh1 = seg(t, BT.s1 + 0.01, 0.45);
+        n100.update(t >= BT.d2 + 0.12 ? null : {
+          o: E.p2o(ap) * (1 - E.p2i(ex)), s: 0.94 * lerp(0.9, 1, E.p3o(ap)) * (1 + punch(t, BT.s1)) * lerp(1, 0.7, E.p2i(ex)),
+          blur: 8 * (1 - E.p3o(ap)) + 12 * E.p2i(ex), glow: 0.9 * close, bright: 0.2 * close,
+          sheen: sh1 > 0 && sh1 < 1 ? E.p2io(sh1) : -1,
+          cells: { hun: { w: w100, pos: 1 }, ten: { w: n >= 10 ? 1 : 0, pos: n >= 100 ? 0 : Math.floor(n / 10) }, one: { pos: n % 10 }, pct: {} }
+        });
+        // 15 MIN: the minutes follow the hand (frozen at 15 once it lands)
+        var mm = t >= BT.s2 ? 15 : Math.min(15, deg / 6), mi = Math.floor(mm + 1e-6), mf = mm - mi;
+        var onePos = mi + (mi < 15 ? E.p3o(BK.clamp((mf - 0.55) / 0.45, 0, 1)) : 0);
+        var mIn = seg(t, 2.20, 0.14), mOut = seg(t, 3.88, 0.15), sh2 = seg(t, BT.s2 + 0.01, 0.45);
+        nmin.update(t < 2.20 ? null : {
+          o: E.p2o(mIn) * (1 - E.p2i(mOut)), s: 0.95 * lerp(0.92, 1, E.p3o(mIn)) * (1 + punch(t, BT.s2)) * lerp(1, 0.85, E.p2i(mOut)),
+          blur: 8 * (1 - E.p3o(mIn)) + 10 * E.p2i(mOut), glow: 0.8 * tick, bright: 0.18 * tick,
+          sheen: sh2 > 0 && sh2 < 1 ? E.p2io(sh2) : -1,
+          cells: { ten: { w: E.p3o(seg(t, T10, 0.14)), pos: 1 }, one: { pos: onePos }, min: {} }
+        });
+        var nO = Math.max(E.p2o(ap) * (1 - E.p2i(ex)), t >= 2.2 ? E.p2o(mIn) * (1 - E.p2i(mOut)) : 0);
+        BK.A(fx.back, "opacity", BK.f3(nO * (0.55 + 0.45 * Math.min(1, close + tick))));
+
+        // ---- type ----
+        kick.update(t, 0.05, 3.62);
+        // state 1: masked rises; the swap is a lateral blur slide (old leaves left, new arrives from the right)
+        var xa = seg(t, 2.08, 0.16);
+        if (BK.maskRise($("headA"), hA, t, { tin: 0.24, dur: 0.42, stag: 0.06 }) && xa < 1) {
+          BK.setBlock($("headA"), 1 - E.p2i(xa), xa > 0 ? "translateX(" + BK.f2(-90 * E.p2i(xa)) + "px)" : "none", 10 * E.p2i(xa));
+          BK.S($("headA"), "visibility", "visible");
+        } else BK.S($("headA"), "visibility", "hidden");
+        var xb = seg(t, 2.16, 0.30), qb = seg(t, 3.62, 0.24);
+        BK.setBlock($("headB"), t < 2.16 ? 0 : E.p2o(xb) * (1 - E.p2i(qb)),
+          "translateX(" + BK.f2(90 * (1 - E.p3o(xb))) + "px) scale(" + BK.f3(1 - 0.04 * E.p2i(qb)) + ")", 10 * (1 - E.p3o(xb)) + 10 * E.p2i(qb));
+        var xl = seg(t, 2.10, 0.16);
+        if (BK.maskRise($("labA"), lA, t, { tin: BT.s1, dur: 0.34, stag: 0.07 }) && xl < 1) {
+          BK.setBlock($("labA"), 1 - E.p2i(xl), xl > 0 ? "translateX(" + BK.f2(-80 * E.p2i(xl)) + "px)" : "none", 9 * E.p2i(xl));
+          BK.S($("labA"), "visibility", "visible");
+        } else BK.S($("labA"), "visibility", "hidden");
+        var xlb = seg(t, 2.22, 0.30), qlb = seg(t, 3.66, 0.24);
+        if (BK.maskRise($("labB"), lB, t, { tin: 2.22, dur: 0 })) {
+          BK.setBlock($("labB"), E.p2o(xlb) * (1 - E.p2i(qlb)), "translateX(" + BK.f2(80 * (1 - E.p3o(xlb))) + "px) scale(" + BK.f3(1 - 0.04 * E.p2i(qlb)) + ")", 9 * (1 - E.p3o(xlb)) + 9 * E.p2i(qlb));
+          if (qlb >= 1) BK.S($("labB"), "visibility", "hidden");
+        }
+        var foA = E.p2o(seg(t, 1.05, 0.15)) * (1 - seg(t, 2.12, 0.12));
+        BK.setBlock($("footA"), foA, "translateY(" + BK.f2(10 * (1 - E.p3o(seg(t, 1.05, 0.3)))) + "px)", 0);
+        var foB = E.p2o(seg(t, 2.30, 0.2)) * (1 - seg(t, 3.70, 0.16));
+        BK.setBlock($("footB"), foB, "translateY(" + BK.f2(10 * (1 - E.p3o(seg(t, 2.30, 0.3)))) + "px)", 0);
+      }
+
+      var tl = gsap.timeline({ paused: true });
+      whyBG.drive(tl, T0, DUR);
+      var P = { t: 0 };
+      tl.to(P, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { render(P.t); } }, 0);
+      render(0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

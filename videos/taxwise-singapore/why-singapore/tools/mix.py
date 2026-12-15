@@ -126,28 +126,38 @@ def build_cues():
         cue(t, "pop", -11, pitch=k * 2)                    # agency chips
     cue(26.734, "shine", -10)                              # tilt + sweep
     cue(28.25, "woosh-4", -11, hp=150)                     # seal retracts
-    # ---- TAXWISE
-    cue(29.05, "woosh-5", -12, hp=250)                     # T drops
-    cue(29.15, "woosh-5", -13, hp=250, pitch=-2)           # W rises
-    cue(29.305, "shine", -8)                               # diamond pop + glint
+    # ---- TAXWISE (builder D's cue list)
+    cue(29.22, "slow-woosh", -17, hp=250)                  # a spark runs round the ring as it tightens
+    cue(29.05, "woosh-5", -12, hp=250)                     # T drops in through the ring
+    cue(29.15, "woosh-5", -13, hp=250, pitch=-2)           # W rises in
+    cue(29.305, "shine", -8)                               # diamond pops: glint, lens streak
     cue(29.305, "chime", -12)
-    cue(29.819, "notification", -11)                       # NOW IN SINGAPORE chip
-    cue(30.10, "shine", -13)                               # shine across the mark
-    cue(30.847, "cinematic-woosh", -12, hp=150)            # fly-up + the card rises
+    cue(29.305, "impact-bass-1", -16, hp=90)               # its little shockwave
+    cue(29.819, "notification", -11)                       # NOW IN SINGAPORE chip (snare)
+    cue(29.86, "woosh-5", -16, hp=300, pitch=3)            # TAXWISE letters rise
+    cue(29.95, "pop", -16, pitch=4)                        # the pin bounces
+    cue(30.39, "shine", -13)                               # shine across the mark (30.08-30.70)
+    cue(30.85, "cinematic-woosh", -12, hp=150)             # fly-up into the header + the card rises
     for k, t in enumerate([31.361, 31.875, 32.390, 32.904, 33.418]):
         cue(t, "click-soft", -8)
         cue(t, "pop", -13, pitch=k)                        # each tick climbs a semitone
-    cue(33.932, "shine", -9)                               # all checks flash + badge
+    cue(33.932, "shine", -9)                               # all checks flash + the badge
     cue(33.94, "pop", -11, pitch=5)
-    cue(34.45, "woosh-2", -10, hp=180)                     # card whips away
-    # ---- CTA + LOGO
-    cue(34.98, "woosh-5", -12, hp=250)                     # CTA line
-    cue(35.988, "nextel", -12)                             # DM pill (a message chirp)
+    cue(34.45, "woosh-3", -12, hp=200)                     # the card tips away
+    cue(34.82, "fast-swoosh", -9, hp=180)                  # whip past the camera (34.70-34.915)
+    # ---- CTA + LOGO (builder D's cue list)
+    cue(35.00, "woosh-5", -12, hp=250)                     # CTA lines rise
+    cue(35.989, "sword-slash-3", -12, hp=250)              # the DM pill slams in on the snare
+    cue(35.989, "nextel", -12)                             # ...a message chirp
+    cue(36.10, "woosh-5", -15, hp=400, pitch=4)            # the paper plane swishes in
     cue(36.503, "cinematic-woosh", None, abs=-22, rev=True, end=FINAL)  # the inhale in the stop
     cue(FINAL, "cinematic-electric-hit", -2, hp=40)        # THE FINAL HIT
     cue(FINAL, "sword-impact", -8, hp=120)
-    cue(37.60, "shine", -9)                                # shine across the mark
-    cue(37.90, "chime", -16)                               # share line
+    for k, t in enumerate([37.227, 37.277, 37.327]):
+        cue(t, "click-soft", -16, pitch=k * 2)             # BANGALORE · CHENNAI · SINGAPORE
+    cue(37.407, "pop", -17, pitch=7)                       # the pin
+    cue(37.85, "shine", -10)                               # shine across the mark (37.57-38.19)
+    cue(38.00, "chime", -17)                               # the share line
 
 
 def render_cues(music):
