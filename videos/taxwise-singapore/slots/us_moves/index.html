@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="./vendor/gsap.min.js"></script>
+    <link rel="stylesheet" href="./design/taxwise.css" />
+    <link rel="stylesheet" href="./design/why.css" />
+    <link rel="stylesheet" href="./lib/bkit.css" />
+    <script src="./design/us-bg.js"></script>
+    <script src="./lib/bkit.js"></script>
+    <style>
+      .bk-g { font-kerning: none; }
+      .mv { display: none; transform-origin: 540px 900px; will-change: transform, filter; }
+      .mvhead { text-transform: none; font-size: 70px; line-height: 1.04; top: 408px; }
+      .mvhead .bk-lm, .mvlab .bk-lm { padding: 4px 0 10px; margin: -4px 0 -10px; }
+      .mvlab { font-size: 40px; }
+      .mvfoot { top: 1366px; text-wrap: balance; }
+      .ico { position: absolute; left: 290px; top: 560px; width: 500px; height: 300px; overflow: visible;
+        filter: drop-shadow(0 0 12px rgba(232,196,120,0.30)); }
+      .nglow { position: absolute; left: 60px; top: 755px; width: 960px; height: 340px; opacity: 0;
+        background: radial-gradient(closest-side, rgba(232,196,120,0.20), rgba(232,196,120,0.06) 58%, rgba(232,196,120,0) 100%); }
+      .mvhair { position: absolute; left: 250px; width: 580px; top: 1106px; height: 2px; transform: scaleX(0); opacity: 0;
+        background: linear-gradient(90deg, rgba(212,178,106,0) 0%, #d4b26a 22%, #f3e2ae 50%, #d4b26a 78%, rgba(212,178,106,0) 100%); }
+      .mvhair i { position: absolute; top: -7px; left: 0; width: 150px; height: 16px; opacity: 0;
+        background: radial-gradient(closest-side, rgba(255,250,236,0.95), rgba(255,250,236,0)); }
+      /* the kicker: clock icon + MOVE n /5 */
+      #kickL { display: none; will-change: transform, filter; }
+      .uk { align-items: center; gap: 0; }
+      .uk svg { display: block; margin-right: 18px; overflow: visible; }
+      .uk .t { font-family: var(--tw-sans); font-weight: 800; font-size: 46px; line-height: 56px; letter-spacing: 0.05em; }
+      .ukd { position: relative; display: inline-block; width: 36px; height: 56px; overflow: hidden; margin-left: 12px; }
+      .ukd .t { position: absolute; left: 0; top: 0; width: 36px; text-align: center; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+      .uko { color: var(--tw-ivory); margin-left: 4px; }
+      /* move 4's calendar icon */
+      .cal { position: absolute; left: 440px; top: 598px; width: 200px; height: 206px; transform-origin: 100px 130px; visibility: hidden; }
+      .cal-body { position: absolute; left: 0; top: 10px; width: 200px; height: 196px; box-sizing: border-box; border-radius: 22px;
+        background: linear-gradient(180deg, #14264d, #0a1534); border: 2px solid rgba(232,203,134,0.85);
+        box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 0 26px rgba(232,196,120,0.22); }
+      .cal-head { position: absolute; left: 0; top: 0; width: 196px; height: 52px; border-radius: 20px 20px 0 0; text-align: center;
+        background: linear-gradient(180deg, #fbefc8, #e8cb86 45%, #c9a35a 78%, #9c7a35); font: 800 30px/52px var(--tw-sans);
+        letter-spacing: 0.16em; text-indent: 0.16em; color: #0b1734; }
+      .cal-page { position: absolute; left: 0; top: 52px; width: 196px; height: 140px; display: flex; align-items: center; justify-content: center; }
+      .cal-d { display: block; font: 900 100px/1 var(--tw-sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+      .cal-flip { position: absolute; left: 0; top: 52px; width: 196px; height: 140px; box-sizing: border-box; border-radius: 0 0 20px 20px;
+        background: linear-gradient(180deg, #1d3263, #0f1f44); border-top: 1px solid rgba(232,203,134,0.45); transform-origin: 50% 0%;
+        backface-visibility: hidden; padding-top: 6px; }
+      .cal-flip b { display: block; height: 3px; margin: 24px 30px 0; background: rgba(244,239,227,0.13); border-radius: 2px; }
+      .cal-rings i { position: absolute; top: 0; width: 14px; height: 30px; border-radius: 7px; background: linear-gradient(90deg, #9c7a35, #fbefc8, #9c7a35); }
+      .cal-rings i:nth-child(1) { left: 46px; } .cal-rings i:nth-child(2) { left: 140px; }
+    </style>
+  </head>
+  <body style="margin:0;background:#000">
+    <!-- us_moves: reel frames 180-719 (540), T0 = 6.0, DUR = 18.0. Five tax moves, 108 frames (6 beats) each. -->
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="18" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="18" data-track-index="0">
+        <svg width="0" height="0" style="position:absolute;left:0;top:0" aria-hidden="true">
+          <defs>
+            <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.34" stop-color="#f0d58f"/><stop offset="0.6" stop-color="#cfa75a"/><stop offset="1" stop-color="#a57f3a"/></linearGradient>
+            <linearGradient id="gMetalH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f511d"/><stop offset="0.18" stop-color="#b18a44"/><stop offset="0.42" stop-color="#fff1c6"/><stop offset="0.58" stop-color="#e8cb86"/><stop offset="0.82" stop-color="#a57f3a"/><stop offset="1" stop-color="#5e4416"/></linearGradient>
+            <linearGradient id="gCoinTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="0.55" stop-color="#e8cb86"/><stop offset="1" stop-color="#b8913f"/></linearGradient>
+            <radialGradient id="gGlobe" cx="0.38" cy="0.34" r="0.75"><stop offset="0" stop-color="#1c3366"/><stop offset="0.7" stop-color="#0b1838"/><stop offset="1" stop-color="#070f24"/></radialGradient>
+            <linearGradient id="gStrH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe6a8" stop-opacity="0"/><stop offset="0.5" stop-color="#fffaf0" stop-opacity="1"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></linearGradient>
+            <linearGradient id="gStrV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6a8" stop-opacity="0"/><stop offset="0.5" stop-color="#fffaf0" stop-opacity="1"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></linearGradient>
+            <filter id="fB6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+            <filter id="fB3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+            <filter id="fB14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+            <filter id="wb0" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur id="wb0g" stdDeviation="0 0"/></filter>
+            <filter id="wb1" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur id="wb1g" stdDeviation="0 0"/></filter>
+            <filter id="wb2" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur id="wb2g" stdDeviation="0 0"/></filter>
+            <filter id="wb3" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur id="wb3g" stdDeviation="0 0"/></filter>
+            <filter id="wb4" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur id="wb4g" stdDeviation="0 0"/></filter>
+            <filter id="wbK" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur id="wbKg" stdDeviation="0 0"/></filter>
+          </defs>
+        </svg>
+        <div id="Lfxb" class="bk-layer"></div>
+
+        <!-- MOVE 1 -->
+        <div id="mv0" class="bk-layer mv">
+          <div class="nglow" id="ng0"></div>
+          <svg class="ico" id="ic0" viewBox="290 560 500 300" width="500" height="300"></svg>
+          <div class="why-head bk-head mvhead" id="hd0"><div class="bk-lm"><span class="bk-i">MAX YOUR</span></div><div class="bk-lm"><span class="bk-i">401(k)</span></div></div>
+          <div class="bk-layer" id="nh0"></div>
+          <div class="mvhair" id="hr0"><i></i></div>
+          <div class="why-label bk-label mvlab" id="lb0"><div class="bk-lm"><span class="bk-i">2026 LIMIT ·</span></div><div class="bk-lm"><span class="bk-i">+$8,000 IF YOU’RE 50+</span></div></div>
+          <div class="why-foot bk-foot mvfoot" id="ft0">Ages 60-63: +$11,250. Contributions come out of your paycheck, so set them up before your last 2026 payday. Source: IRS</div>
+        </div>
+        <!-- MOVE 2 -->
+        <div id="mv1" class="bk-layer mv">
+          <div class="nglow" id="ng1"></div>
+          <svg class="ico" id="ic1" viewBox="290 560 500 300" width="500" height="300"></svg>
+          <div class="why-head bk-head mvhead" id="hd1"><div class="bk-lm"><span class="bk-i">HARVEST</span></div><div class="bk-lm"><span class="bk-i">YOUR LOSSES</span></div></div>
+          <div class="bk-layer" id="nh1"></div>
+          <div class="mvhair" id="hr1"><i></i></div>
+          <div class="why-label bk-label mvlab" id="lb1"><div class="bk-lm"><span class="bk-i">OF NET LOSSES CAN CUT</span></div><div class="bk-lm"><span class="bk-i">YOUR TAXABLE INCOME</span></div></div>
+          <div class="why-foot bk-foot mvfoot" id="ft1">Losses offset your gains first; the rest carries forward. Mind the 30-day wash-sale rule. Source: IRS</div>
+        </div>
+        <!-- MOVE 3 -->
+        <div id="mv2" class="bk-layer mv">
+          <div class="nglow" id="ng2"></div>
+          <svg class="ico" id="ic2" viewBox="290 560 500 300" width="500" height="300"></svg>
+          <div class="why-head bk-head mvhead" id="hd2"><div class="bk-lm"><span class="bk-i">GIVE BEFORE</span></div><div class="bk-lm"><span class="bk-i">DEC 31</span></div></div>
+          <div class="bk-layer" id="nh2"></div>
+          <div class="mvhair" id="hr2"><i></i></div>
+          <div class="why-label bk-label mvlab" id="lb2"><div class="bk-lm"><span class="bk-i">CHARITY DEDUCTION,</span></div><div class="bk-lm"><span class="bk-i">NO ITEMIZING NEEDED · $2,000 JOINT</span></div></div>
+          <div class="why-foot bk-foot mvfoot" id="ft2">New from tax year 2026: cash gifts to qualified charities (not donor-advised funds). Source: IRS</div>
+        </div>
+        <!-- MOVE 4 -->
+        <div id="mv3" class="bk-layer mv">
+          <div class="nglow" id="ng3"></div>
+          <div class="cal" id="cal">
+            <div class="cal-body">
+              <div class="cal-head">JAN</div>
+              <div class="cal-page"><span class="cal-d why-gold" id="cal15">15</span></div>
+              <div class="cal-flip" id="calflip"><b></b><b></b><b></b></div>
+            </div>
+            <div class="cal-rings"><i></i><i></i></div>
+          </div>
+          <svg class="ico" id="ic3" viewBox="290 560 500 300" width="500" height="300"></svg>
+          <div class="why-head bk-head mvhead" id="hd3"><div class="bk-lm"><span class="bk-i">PAY YOUR</span></div><div class="bk-lm"><span class="bk-i">Q4 ESTIMATE</span></div></div>
+          <div class="bk-layer" id="nh3"></div>
+          <div class="mvhair" id="hr3"><i></i></div>
+          <div class="why-label bk-label mvlab" id="lb3"><div class="bk-lm"><span class="bk-i">FINAL 2026 ESTIMATED</span></div><div class="bk-lm"><span class="bk-i">TAX PAYMENT</span></div></div>
+          <div class="why-foot bk-foot mvfoot" id="ft3">Self-employed, investors, landlords: pay on time to avoid underpayment penalties. Source: IRS Form 1040-ES</div>
+        </div>
+        <!-- MOVE 5 -->
+        <div id="mv4" class="bk-layer mv">
+          <div class="nglow" id="ng4"></div>
+          <svg class="ico" id="ic4" viewBox="290 560 500 300" width="500" height="300"></svg>
+          <div class="why-head bk-head mvhead" id="hd4"><div class="bk-lm"><span class="bk-i">ACCOUNTS</span></div><div class="bk-lm"><span class="bk-i">OUTSIDE THE US?</span></div></div>
+          <div class="bk-layer" id="nh4"></div>
+          <div class="mvhair" id="hr4"><i></i></div>
+          <div class="why-label bk-label mvlab" id="lb4"><div class="bk-lm"><span class="bk-i">COMBINED, ANY TIME IN 2026</span></div><div class="bk-lm"><span class="bk-i">= FILE AN FBAR</span></div></div>
+          <div class="why-foot bk-foot mvfoot" id="ft4">FinCEN Form 114: due Apr 15, 2027, automatically extended to Oct 15. Source: IRS</div>
+        </div>
+
+        <!-- the kicker stays put across the moves: the clock ticks one minute per move, the move number rolls -->
+        <div id="kickL" class="bk-layer">
+          <div class="why-kicker uk" id="kick">
+            <svg id="kclk" width="58" height="58" viewBox="-29 -29 58 58"></svg>
+            <span class="t why-gold">MOVE</span>
+            <span class="ukd"><span class="t why-gold" id="kd0">1</span><span class="t why-gold" id="kd1">2</span></span>
+            <span class="t uko">/5</span>
+          </div>
+        </div>
+        <div id="Lfxa" class="bk-layer"></div>
+        <div id="Lfxt" class="bk-layer"></div>
+        <div id="Lspk" class="bk-layer"></div>
+      </div>
+    </div>
+    <script>
+      var T0 = 6.0, DUR = 18.0, NCY = 925, F = 210, NB = NCY + 0.35 * F;   // number: cap middle y, baseline y
+      var E = BK.E, seg = BK.seg, lerp = BK.lerp, clamp = BK.clamp, S = BK.S, A = BK.A, f2 = BK.f2, f3 = BK.f3, flash = BK.flash;
+      var $ = function (id) { return document.getElementById(id); };
+      function el(tag, attrs, parent) { return BK.svg(tag, attrs, parent); }
+      function bump(t, tc, w) { var k = (t - tc) / w; return Math.exp(-k * k); }
+
+      // ---- timing (local seconds; reel = 6.0 + local) ----
+      var MS = [0, 3.6, 7.2, 10.8, 14.4];                       // move starts = whip-in cuts
+      var OUT0 = [3.3, 6.9, 10.5, 14.1, 17.62], OUTD = [0.3, 0.3, 0.3, 0.3, 0.26];   // whip-outs
+      // motion direction at each cut (index = the move that enters; 5 = the final exit): up, left, up, right, down, left
+      var CUT = [[0, -1], [-1, 0], [0, -1], [1, 0], [0, 1], [-1, 0]];
+      function Dk(m) { return m[0] !== 0 ? 1450 : 1800; }
+      function offIn(t, i) { var m = CUT[i], x = seg(t, MS[i] - 0.08, 0.28), k = 1 - E.p4o(x), D = Dk(m); return [-m[0] * D * k, -m[1] * D * k, x]; }
+      function offOut(t, i) { var m = CUT[i + 1], x = seg(t, OUT0[i], OUTD[i]), k = E.p4i(x), D = Dk(m); return [m[0] * D * k, m[1] * D * k, x]; }
+      function grpOff(t, i) { var a = offIn(t, i), b = offOut(t, i); return [a[0] + b[0], a[1] + b[1], a[2], b[2]]; }
+
+      usBG.mount($("stage"));
+      var fx = BK.FX($("Lfxb"), $("Lfxa"), $("Lfxt"), {});
+      A(fx.shock, "cy", NCY); A(fx.shock2, "cy", NCY);
+
+      // ---- the numbers (bkit odometer engine; Montserrat 900, tabular, gold metal; "$" and "," at 65%) ----
+      var DOL = { key: "dol", kind: "glyph", text: "$", size: 0.65, adv: 0.657, ink: [0.013, 0.644], dy: -0.155, post: 0.03 };
+      var COM = { key: "com", kind: "glyph", text: ",", size: 0.65, adv: 0.304, ink: [0.02, 0.284], pre: -0.004 };
+      function C(k) { return { key: k, kind: "col" }; }
+      var NUM = [
+        new BK.Num($("nh0"), { id: "n0", F: F, cy: NCY, cells: [DOL, C("a"), C("b"), COM, C("c"), C("d"), C("e")] }),
+        new BK.Num($("nh1"), { id: "n1", F: F, cy: NCY, cells: [DOL, C("b"), COM, C("c"), C("d"), C("e")] }),
+        new BK.Num($("nh2"), { id: "n2", F: F, cy: NCY, cells: [DOL, C("b"), COM, C("c"), C("d"), C("e")] }),
+        new BK.Num($("nh3"), { id: "n3", F: F, cy: NCY, track: 0, cells: [
+          { key: "jan", kind: "glyph", text: "JAN", size: 1, adv: 2.184, ink: [-0.024, 2.127] },
+          { key: "day", kind: "glyph", text: "15", size: 1, adv: 1.4, ink: [0.118, 1.348], pre: 0.24 }] }),
+        new BK.Num($("nh4"), { id: "n4", F: F, cy: NCY, cells: [DOL, C("a"), C("b"), COM, C("c"), C("d"), C("e")] })
+      ];
+      var K5 = ["a", "b", "c", "d", "e"], K4 = ["b", "c", "d", "e"];
+      function digits(n, keys) { var o = {}, s = String(n); while (s.length < keys.length) s = "0" + s; for (var i = 0; i < keys.length; i++) o[keys[i]] = { pos: +s[i] }; return o; }
+      function cp(v, k) { if (k === 0) return v; var q = v / Math.pow(10, k), fl = Math.floor(q + 1e-9), fr = Math.max(0, q - fl); return fl + E.p2io(clamp((fr - 0.9) / 0.1, 0, 1)); }
+      function vbl(a, b) { return Math.min(24, Math.abs(a - b) * 60 * 0.45); }
+
+      function numState(t, i) {
+        var S0 = MS[i], L = S0 + 0.6, k = t - L, x, t0, j;
+        var fl = flash(t, L - 0.01, 0.03, 0.26), pun = k < -0.02 ? 0 : 0.08 * Math.exp(-Math.max(0, k) / 0.14);
+        var swx = seg(t, S0 + 2.98, 0.5), sw = swx > 0 && swx < 1, sws = sw ? Math.sin(Math.PI * swx) : 0;
+        var st = { o: 1, s: 1 + pun, cells: {}, sheen: sw ? E.p2io(swx) : -1, glow: 0.9 * fl + 0.4 * sws, bright: 0.18 * fl + 0.07 * sws };
+        if (i === 0) {          // fast odometer roll up, all wheels land together on +0.6
+          var V = function (tt) { return tt >= L - 1e-4 ? 24500 : 24500 * E.p4o(seg(tt, S0 + 0.06, 0.54)); };
+          var v = V(t), v2 = V(t - 1 / 60);
+          for (j = 0; j < 5; j++) { var p1 = cp(v, 4 - j), p2 = cp(v2, 4 - j); st.cells[K5[j]] = { pos: p1, vb: vbl(p1, p2) }; }
+          st.o = E.p2o(seg(t, S0 - 0.05, 0.16));
+          st.s *= lerp(0.86, 1, E.p3o(seg(t, S0, 0.6)));
+        } else if (i === 1) {   // drops in from above (out of a slot under the chart's axis, clipped), lands on +0.6, two bounces
+          t0 = S0 + 0.38;
+          var Y = function (tt) { var kk = tt - L; if (kk < 0) { var xx = seg(tt, t0, 0.22); return -240 * (1 - xx * xx); }
+            if (kk < 0.26) return -34 * Math.sin(Math.PI * kk / 0.26); if (kk < 0.4) return -10 * Math.sin(Math.PI * (kk - 0.26) / 0.14); return 0; };
+          var y = Y(t), y2 = Y(t - 1 / 60);
+          st.y = y; st.vblur = (k >= -1e-4 && k < 0.02) ? 0 : Math.min(18, Math.abs(y - y2) * 60 * 0.007);   // the impact frame is crisp
+          st.o = t < t0 ? 0 : 1;
+          var q = (k >= 0 ? Math.exp(-k / 0.06) : 0) + (k >= 0.26 ? 0.4 * Math.exp(-(k - 0.26) / 0.05) : 0);
+          st.sx = 1 + 0.05 * q; st.sy = 1 - 0.08 * q; st.oy = 0.35 * F;
+          st.cells = digits(3000, K4);
+        } else if (i === 2) {   // slams from big to small
+          t0 = S0 + 0.3; x = seg(t, t0, 0.3);
+          st.o = t < t0 ? 0 : E.p2o(seg(t, t0, 0.1));
+          st.s *= k < 0 ? lerp(3.4, 1, E.p3i(x)) : 1;
+          st.blur = k < 0 ? 14 * (1 - E.p2i(x)) : 0;
+          st.cells = digits(1000, K4);
+        } else if (i === 3) {   // a 3D calendar flip, hinged at the top
+          t0 = S0 + 0.26; x = seg(t, t0, 0.34);
+          st.o = t < t0 ? 0 : E.p2o(seg(t, t0, 0.08));
+          st.rx = k < 0 ? -96 * (1 - E.p2i(x)) : 11 * Math.exp(-k / 0.1) * Math.sin(2 * Math.PI * k / 0.26);
+          st.persp = 1000; st.oy = -(0.35 * F + 24);
+          if (k < 0) st.bright -= 0.45 * (1 - E.p2i(x));
+          st.cells = { jan: {}, day: {} };
+        } else {                // rolls up, wheels land left to right, the last on +0.6, with the globe spin
+          var tg = [1, 0, 0, 0, 0];
+          for (j = 0; j < 5; j++) {
+            var Lj = S0 + 0.36 + 0.06 * j;
+            var P = function (tt) { var kk = tt - Lj; if (kk >= 0) return tg[j] + 0.12 * Math.exp(-kk / 0.05) * Math.sin(2 * Math.PI * kk / 0.14);
+              return tg[j] - 10 * (2 + j) * (1 - E.p3o(seg(tt, S0 + 0.04, Lj - S0 - 0.04))); };
+            var a1 = P(t), a2 = P(t - 1 / 60); st.cells[K5[j]] = { pos: a1, vb: vbl(a1, a2) };
+          }
+          st.y = 90 * (1 - E.p3o(seg(t, S0 - 0.02, 0.45)));
+          st.o = E.p2o(seg(t, S0 - 0.02, 0.16));
+          st.s *= 0.94 + 0.06 * E.p3o(seg(t, S0, 0.6));
+        }
+        return st;
+      }
+
+      // ---- move groups ----
+      var MV = [];
+      for (var mi = 0; mi < 5; mi++) {
+        MV.push({ el: $("mv" + mi), fb: $("wb" + mi + "g"), hd: $("hd" + mi), hdI: BK.pieces($("hd" + mi)), lb: $("lb" + mi), lbI: BK.pieces($("lb" + mi)),
+          ft: $("ft" + mi), hr: $("hr" + mi), hrI: $("hr" + mi).querySelector("i"), ng: $("ng" + mi) });
+      }
+      function shake(t, i) {
+        if (i !== 2) return [0, 0];
+        var k = t - (MS[2] + 0.6); if (k < 0 || k > 0.4) return [0, 0];
+        var a = 10 * Math.exp(-k / 0.08); return [a * Math.cos(k * 2 * Math.PI / 0.07), a * 0.7 * Math.sin(k * 2 * Math.PI / 0.09)];
+      }
+      function renderGroup(t, i) {
+        var g = MV[i], t1 = OUT0[i] + OUTD[i];
+        if (t < MS[i] - 0.08 || t >= t1) { S(g.el, "display", "none"); return false; }
+        S(g.el, "display", "block");
+        var o = grpOff(t, i), p = grpOff(t - 1 / 60, i);
+        var vx = (o[0] - p[0]) * 60, vy = (o[1] - p[1]) * 60, sp = Math.sqrt(vx * vx + vy * vy), horiz = Math.abs(vx) > Math.abs(vy);
+        var b = Math.min(72, sp * 0.0055), stretch = 1 + Math.min(0.16, sp * 0.000013);
+        var push = 1 + 0.03 * E.sio(seg(t, MS[i], 3.4)), sh = shake(t, i);
+        var sx = push * (horiz ? stretch : 1), sy = push * (horiz ? 1 : stretch);
+        S(g.el, "transform", "translate(" + f2(o[0] + sh[0]) + "px," + f2(o[1] + sh[1]) + "px) scale(" + f3(sx) + "," + f3(sy) + ")");
+        A(g.fb, "stdDeviation", horiz ? f2(b) + " 0" : "0 " + f2(b));
+        S(g.el, "filter", b > 0.4 ? "url(#wb" + i + ")" : "none");
+        S(g.el, "opacity", f3((0.4 + 0.6 * E.p2o(o[2])) * (1 - 0.6 * E.p2i(o[3]))));
+        return true;
+      }
+
+      // ---- sparkle stars (shared helper) ----
+      var STAR_D = "M0,-24 C2,-6 6,-2 24,0 C6,2 2,6 0,24 C-2,6 -6,2 -24,0 C-6,-2 -2,-6 0,-24 Z";
+      function star(parent) { return el("path", { d: STAR_D, fill: "#fffaf0", opacity: 0 }, parent); }
+      function starAt(e, t, t0, x, y, sc) {
+        var k = t - t0; if (k < 0 || k > 0.45) { A(e, "opacity", 0); return; }
+        var u = k / 0.45, s = sc * Math.sin(Math.PI * Math.pow(u, 0.6));
+        A(e, "opacity", f3(Math.min(1, 2.2 * (1 - u))));
+        A(e, "transform", "translate(" + f2(x) + " " + f2(y) + ") rotate(" + f2(45 * u) + ") scale(" + f3(Math.max(0.001, s)) + ")");
+      }
+
+      // ---- ICON 1: coins stacking (12 coins land 0.16-0.60; the 13th drops on +1.8) ----
+      var CN = { rx: 56, ry: 15, th: 18, base: 802, xs: [405, 540, 675] };
+      var CORD = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2], [1, 3], [2, 3], [1, 4], [1, 5]];
+      var ic0 = $("ic0"), COINS = [], SHD = [];
+      for (var s0 = 0; s0 < 3; s0++) SHD.push(el("ellipse", { cx: CN.xs[s0], cy: CN.base + 8, rx: 72, ry: 13, fill: "rgba(0,0,0,0.5)", filter: "url(#fB6)", opacity: 0 }, ic0));
+      function coinMarkup(x, lvl) {
+        var rx = CN.rx, ry = CN.ry, yb = CN.base - lvl * CN.th, yt = yb - CN.th;
+        return '<path d="M' + (x - rx) + ',' + yt + ' L' + (x - rx) + ',' + yb + ' A' + rx + ',' + ry + ' 0 0 0 ' + (x + rx) + ',' + yb + ' L' + (x + rx) + ',' + yt +
+          ' A' + rx + ',' + ry + ' 0 0 1 ' + (x - rx) + ',' + yt + ' Z" fill="url(#gMetalH)" stroke="rgba(70,48,12,0.65)" stroke-width="1"/>' +
+          '<ellipse cx="' + x + '" cy="' + yt + '" rx="' + rx + '" ry="' + ry + '" fill="url(#gCoinTop)" stroke="#fff3cf" stroke-opacity="0.8" stroke-width="1.2"/>' +
+          '<ellipse cx="' + x + '" cy="' + yt + '" rx="' + (rx * 0.7).toFixed(1) + '" ry="' + (ry * 0.7).toFixed(1) + '" fill="none" stroke="rgba(130,95,34,0.6)" stroke-width="2"/>';
+      }
+      CORD.map(function (c, j) { return [c[1], c[0], j]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (o) {
+        var g = el("g", { opacity: 0 }, ic0); g.innerHTML = coinMarkup(CN.xs[o[1]], o[0]); COINS[o[2]] = g;
+      });
+      var CGL = el("ellipse", { cx: 540, cy: CN.base - 6 * CN.th, rx: 44, ry: 10, fill: "#fffaf0", filter: "url(#fB3)", opacity: 0 }, COINS[12]);
+      var ST0a = star(ic0), ST0b = star(ic0);
+      function icon0(t, S0) {
+        for (var s = 0; s < 3; s++) A(SHD[s], "opacity", f3(E.p2o(seg(t, S0 + 0.08, 0.25))));
+        for (var j = 0; j < 13; j++) {
+          var g = COINS[j], acc = j === 12, tl = acc ? S0 + 1.8 : S0 + 0.16 + j * 0.04, fall = acc ? 0.22 : 0.13, h = acc ? 230 : 130;
+          if (t < tl - fall) { A(g, "opacity", 0); continue; }
+          var k = t - tl, x = seg(t, tl - fall, fall);
+          var dy = k < 0 ? -h * (1 - x * x) : -(acc ? 12 : 6) * Math.sin(Math.PI * clamp(k / (acc ? 0.16 : 0.12), 0, 1));
+          A(g, "opacity", f3(E.p2o(seg(t, tl - fall, 0.06)))); A(g, "transform", "translate(0 " + f2(dy) + ")");
+        }
+        A(CGL, "opacity", f3(0.9 * flash(t, S0 + 1.8, 0.02, 0.2)));
+        starAt(ST0a, t, S0 + 1.8, 578, 680, 1.1);
+        starAt(ST0b, t, S0 + 2.4, 386, 742, 0.7);
+      }
+
+      // ---- ICON 2: a falling chart line that turns into a rising one (+1.8) ----
+      var ic1 = $("ic1");
+      var FALLP = [[402, 612], [436, 636], [462, 624], [500, 684], [532, 670], [578, 760]], RISEP = [[578, 760], [612, 716], [634, 728], [668, 664], [702, 606]];
+      function pts(a) { return a.map(function (p) { return p[0] + "," + p[1]; }).join(" "); }
+      var GRID = [650, 705, 760].map(function (y) { return el("line", { x1: 396, y1: y, x2: 712, y2: y, stroke: "rgba(244,239,227,0.10)", "stroke-width": 2, "stroke-dasharray": "5 9", opacity: 0 }, ic1); });
+      var AX = el("path", { d: "M392,592 L392,800 L712,800", fill: "none", stroke: "rgba(244,239,227,0.38)", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0 }, ic1);
+      var FL = el("polyline", { points: pts(FALLP), fill: "none", stroke: "rgba(244,239,227,0.82)", "stroke-width": 7, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0 }, ic1);
+      var RIG = el("polyline", { points: pts(RISEP), fill: "none", stroke: "#f3d48a", "stroke-width": 16, "stroke-linejoin": "round", "stroke-linecap": "round", filter: "url(#fB6)", opacity: 0 }, ic1);
+      var RI = el("polyline", { points: pts(RISEP), fill: "none", stroke: "#f0d58f", "stroke-width": 8, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0 }, ic1);
+      var AR = el("path", { d: "M8,0 L-22,-16 L-14,0 L-22,16 Z", fill: "#f6e1a6", stroke: "#f6e1a6", "stroke-width": 2, "stroke-linejoin": "round", opacity: 0 }, ic1);
+      var RGN = el("circle", { cx: 578, cy: 760, r: 10, fill: "none", stroke: "#f3d48a", "stroke-width": 3, opacity: 0 }, ic1);
+      var DI = el("circle", { cx: 578, cy: 760, r: 10, fill: "#f4efe3", opacity: 0 }, ic1);
+      var DG = el("circle", { cx: 578, cy: 760, r: 10, fill: "#f3d48a", opacity: 0 }, ic1);
+      var ST1 = star(ic1);
+      var LF = FL.getTotalLength(), LR = RI.getTotalLength(), ANG = Math.atan2(606 - 664, 702 - 668) * 180 / Math.PI;
+      [FL, RI, RIG].forEach(function (e) { var L = e === FL ? LF : LR; A(e, "stroke-dasharray", L.toFixed(2) + " " + L.toFixed(2)); });
+      function icon1(t, S0) {
+        var ax = E.p2o(seg(t, S0 - 0.02, 0.25));
+        A(AX, "opacity", f3(ax)); GRID.forEach(function (gl) { A(gl, "opacity", f3(ax)); });
+        var pf = E.p2io(seg(t, S0 + 0.06, 0.5));
+        A(FL, "stroke-dashoffset", f2(LF * (1 - pf))); A(FL, "opacity", pf > 0.002 ? 1 : 0);
+        var dp = seg(t, S0 + 0.5, 0.2), ds = dp > 0 ? E.bo(dp, 2.4) : 0, gx = seg(t, S0 + 1.78, 0.12);
+        var beat = 1 + 0.5 * bump(t, S0 + 1.8, 0.06);
+        A(DI, "r", f2(Math.max(0.01, 10 * ds))); A(DI, "opacity", f3((dp > 0 ? 1 : 0) * (1 - gx)));
+        A(DG, "r", f2(Math.max(0.01, 10 * ds * beat))); A(DG, "opacity", f3(gx));
+        var rk = t - (S0 + 1.8), rx = clamp(rk / 0.5, 0, 1);
+        A(RGN, "r", f2(10 + 42 * E.p3o(rx))); A(RGN, "opacity", f3(rk >= 0 && rk < 0.5 ? 0.9 * (1 - rx) : 0));
+        var pr = E.p3o(seg(t, S0 + 1.8, 0.32));
+        A(RI, "stroke-dashoffset", f2(LR * (1 - pr))); A(RI, "opacity", pr > 0.002 ? 1 : 0);
+        A(RIG, "stroke-dashoffset", f2(LR * (1 - pr))); A(RIG, "opacity", f3(pr > 0.002 ? 0.5 : 0));
+        var ap = seg(t, S0 + 1.98, 0.22), as = ap > 0 ? E.bo(ap, 2.6) : 0;
+        A(AR, "opacity", ap > 0 ? 1 : 0); A(AR, "transform", "translate(702 606) rotate(" + f2(ANG) + ") scale(" + f3(Math.max(0.001, as)) + ")");
+        starAt(ST1, t, S0 + 2.4, 708, 598, 0.8);
+      }
+
+      // ---- ICON 3: a hand and a heart (the heart beats on +1.8) ----
+      var ic2 = $("ic2");
+      var HEART_D = "M0,38 C-14,26 -55,2 -55,-22 C-55,-40 -41,-52 -26,-52 C-13,-52 -4,-44 0,-34 C4,-44 13,-52 26,-52 C41,-52 55,-40 55,-22 C55,2 14,26 0,38 Z";
+      var HAND = el("g", { fill: "rgba(8,17,42,0.7)", stroke: "#e8cb86", "stroke-width": 6.5, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0 }, ic2);
+      HAND.innerHTML = '<path d="M0,0 C40,2 80,8 120,4 C150,1 180,-6 200,-14 C212,-19 222,-10 214,0 C200,14 170,24 140,30 C100,38 50,42 0,40"/>' +
+        '<path d="M28,3 C46,-14 74,-24 98,-18 C110,-15 112,-4 102,0"/>' +
+        '<path d="M128,17 C150,15 172,9 196,0" fill="none" stroke-width="4.5" stroke-opacity="0.75"/>' +
+        '<rect x="-36" y="-6" width="36" height="52" rx="6"/>';
+      var HRING = el("path", { d: HEART_D, fill: "none", stroke: "#f3d48a", "stroke-width": 4, "vector-effect": "non-scaling-stroke", opacity: 0 }, ic2);
+      var HEART = el("g", { opacity: 0 }, ic2);
+      HEART.innerHTML = '<path d="' + HEART_D + '" fill="url(#gGold)" stroke="#fff3cf" stroke-width="1.5" stroke-opacity="0.7"/>' +
+        '<ellipse cx="-27" cy="-31" rx="13" ry="7" fill="#fffaf0" opacity="0.45" transform="rotate(-32 -27 -31)"/>';
+      var ST2 = star(ic2);
+      function icon2(t, S0) {
+        var hx = seg(t, S0 + 0.06, 0.4);
+        A(HAND, "transform", "translate(442 " + f2(742 + 60 * (1 - E.p3o(hx))) + ") scale(1.08)"); A(HAND, "opacity", f3(E.p2o(hx)));
+        var hp = seg(t, S0 + 0.4, 0.26), hs = hp > 0 ? E.bo(hp, 2.2) : 0;
+        var beat = 0.22 * bump(t, S0 + 1.8, 0.05) + 0.12 * bump(t, S0 + 2.0, 0.05) + 0.07 * bump(t, S0 + 2.4, 0.045);
+        var hy = 662 + 4 * Math.sin(2 * Math.PI * (t - S0) / 1.2);
+        A(HEART, "opacity", hp > 0 ? 1 : 0); A(HEART, "transform", "translate(560 " + f2(hy) + ") scale(" + f3(Math.max(0.001, hs * (1 + beat))) + ")");
+        var rk = t - (S0 + 1.8), rx = clamp(rk / 0.55, 0, 1);
+        A(HRING, "transform", "translate(560 " + f2(hy) + ") scale(" + f3(1 + 0.9 * E.p3o(rx)) + ")"); A(HRING, "opacity", f3(rk >= 0 && rk < 0.55 ? 0.85 * (1 - rx) : 0));
+        starAt(ST2, t, S0 + 2.4, 612, 624, 0.7);
+      }
+
+      // ---- ICON 4: a calendar whose page flips to 15 on +1.8 ----
+      var CAL = $("cal"), CALF = $("calflip"), CAL15 = $("cal15"), ST3 = star($("ic3"));
+      var CAL15F = "drop-shadow(0 3px 0 rgba(50,32,6,0.45)) drop-shadow(0 0 26px rgba(232,196,120,0.30))";
+      function icon3(t, S0) {
+        var x = seg(t, S0 + 0.06, 0.42);
+        if (x <= 0) { S(CAL, "visibility", "hidden"); } else {
+          S(CAL, "visibility", "visible"); S(CAL, "opacity", f3(E.p2o(x)));
+          S(CAL, "transform", "translateY(" + f2(30 * (1 - E.p3o(x))) + "px) scale(" + f3(lerp(0.6, 1, E.bo(x, 1.6))) + ")");
+        }
+        var fp = seg(t, S0 + 1.6, 0.2), ang = 100 * E.p2i(fp);
+        S(CALF, "visibility", ang < 89.5 ? "visible" : "hidden");
+        S(CALF, "transform", ang > 0.01 ? "perspective(520px) rotateX(" + f2(ang) + "deg)" : "none");
+        S(CALF, "filter", ang > 0.5 ? "brightness(" + f3(1 + 0.7 * Math.sin(ang * Math.PI / 180)) + ")" : "none");
+        var pp = seg(t, S0 + 1.8, 0.3), gl = flash(t, S0 + 1.8, 0.02, 0.25) + 0.6 * flash(t, S0 + 2.4, 0.02, 0.2);
+        S(CAL15, "transform", "scale(" + f3(pp > 0 ? 1 + 0.22 * (1 - E.p3o(pp)) : 1) + ")");
+        S(CAL15, "filter", gl > 0.01 ? CAL15F + " drop-shadow(0 0 " + f2(14 + 20 * gl) + "px rgba(255,226,160," + f3(Math.min(0.95, 0.8 * gl)) + "))" : CAL15F);
+        starAt(ST3, t, S0 + 2.4, 628, 618, 0.75);
+      }
+
+      // ---- ICON 5: a globe (spins with the roll) and a bank (pops on +1.8) ----
+      var ic4 = $("ic4"), GR = 92, GY = 704;
+      var GL = el("g", { opacity: 0 }, ic4);
+      el("circle", { cx: 0, cy: 0, r: GR, fill: "url(#gGlobe)" }, GL);
+      var GBK = el("path", { d: "", fill: "none", stroke: "#f0d58f", "stroke-width": 1.6, "stroke-opacity": 0.22, "stroke-linecap": "round" }, GL);
+      var GFR = el("path", { d: "", fill: "none", stroke: "#f0d58f", "stroke-width": 2.8, "stroke-opacity": 0.95, "stroke-linecap": "round", "stroke-linejoin": "round" }, GL);
+      var GRIM = el("circle", { cx: 0, cy: 0, r: GR, fill: "none", stroke: "#f3dc9e", "stroke-width": 4.5 }, GL);
+      var GFLA = el("circle", { cx: 0, cy: 0, r: GR, fill: "none", stroke: "#fffaf0", "stroke-width": 8, filter: "url(#fB6)", opacity: 0 }, GL);
+      var BANK = el("g", { opacity: 0, fill: "url(#gGold)", stroke: "#08112a", "stroke-width": 2.5, "stroke-linejoin": "round" }, ic4);
+      BANK.innerHTML = '<rect x="-64" y="-10" width="128" height="10" rx="2"/><rect x="-56" y="-19" width="112" height="10" rx="2"/>' +
+        '<rect x="-46" y="-70" width="14" height="52"/><rect x="-20" y="-70" width="14" height="52"/><rect x="6" y="-70" width="14" height="52"/><rect x="32" y="-70" width="14" height="52"/>' +
+        '<rect x="-60" y="-81" width="120" height="12" rx="2"/><path d="M-68,-81 L0,-114 L68,-81 Z"/><circle cx="0" cy="-93" r="6" fill="#08112a" stroke="none"/>';
+      var ST4 = star(ic4);
+      function globe(rot) {
+        var tilt = 0.4, ct = Math.cos(tilt), stt = Math.sin(tilt), fr = "", bk = "";
+        function Pj(lat, lon) { var cl = Math.cos(lat), x = cl * Math.sin(lon + rot), y = Math.sin(lat), z = cl * Math.cos(lon + rot); return [x, -(y * ct - z * stt), y * stt + z * ct]; }
+        function line(fn, n) {
+          var prev = null;
+          for (var q = 0; q <= n; q++) {
+            var p = fn(q / n), v = p[2] > 0, X = f2(GR * p[0]), Y = f2(GR * p[1]);
+            if (prev === null) { if (v) fr += "M" + X + "," + Y; else bk += "M" + X + "," + Y; }
+            else if (prev !== v) { if (v) { bk += "L" + X + "," + Y; fr += "M" + X + "," + Y; } else { fr += "L" + X + "," + Y; bk += "M" + X + "," + Y; } }
+            else { if (v) fr += "L" + X + "," + Y; else bk += "L" + X + "," + Y; }
+            prev = v;
+          }
+        }
+        for (var m = 0; m < 12; m++) { (function (lon) { line(function (u) { return Pj(-Math.PI / 2 + u * Math.PI, lon); }, 24); })(m * Math.PI / 6); }
+        [-60, -30, 0, 30, 60].forEach(function (d) { var lat = d * Math.PI / 180; line(function (u) { return Pj(lat, u * 2 * Math.PI); }, 48); });
+        A(GFR, "d", fr); A(GBK, "d", bk);
+      }
+      function icon4(t, S0) {
+        var x = seg(t, S0 - 0.02, 0.4), lt = t - S0;
+        var gx = 540 - 72 * E.p3o(seg(t, S0 + 1.6, 0.3));
+        A(GL, "opacity", f3(E.p2o(x)));
+        A(GL, "transform", "translate(" + f2(gx) + " " + GY + ") scale(" + f3(lerp(0.7, 1, E.bo(x, 1.5))) + ")");
+        globe(0.55 * lt + 2.3 * E.p2o(seg(t, S0, 0.62)));
+        A(GFLA, "opacity", f3(0.8 * flash(t, S0 + 0.6, 0.03, 0.25)));
+        var bp = seg(t, S0 + 1.62, 0.26), bs = bp > 0 ? E.bo(bp, 2.2) : 0;
+        A(BANK, "opacity", bp > 0 ? 1 : 0); A(BANK, "transform", "translate(652 774) scale(" + f3(Math.max(0.001, bs)) + ")");
+        starAt(ST4, t, S0 + 2.4, 652, 662, 0.8);
+      }
+      var ICON = [icon0, icon1, icon2, icon3, icon4], NH1 = $("nh1");
+
+      function renderMove(t, i) {
+        if (!renderGroup(t, i)) return;
+        var g = MV[i], S0 = MS[i], L = S0 + 0.6;
+        BK.maskRise(g.hd, g.hdI, t, { tin: S0 - 0.08, dur: 0.42, stag: 0.08, from: 112, blur: 7 });
+        var st = numState(t, i); NUM[i].update(st);
+        if (i === 1) S(NH1, "clipPath", t < L - 1e-4 ? "inset(806px 0px 0px 0px)" : "none");
+        var hx = E.p4o(seg(t, L, 0.42));
+        S(g.hr, "transform", "scaleX(" + f3(hx) + ")"); S(g.hr, "opacity", f3(Math.min(1, hx * 2)));
+        var gx = seg(t, S0 + 2.98, 0.5);
+        S(g.hrI, "opacity", f3(gx > 0 && gx < 1 ? Math.sin(Math.PI * gx) : 0)); S(g.hrI, "transform", "translateX(" + f2(lerp(-150, 580, E.p2io(gx))) + "px)");
+        S(g.ng, "opacity", f3(st.o * (0.55 + 0.45 * flash(t, L - 0.01, 0.03, 0.3))));
+        BK.maskRise(g.lb, g.lbI, t, { tin: S0 + 1.1, dur: 0.38, stag: 0.08, from: 112, blur: 6 });
+        var fo = seg(t, S0 + 1.72, 0.32);
+        BK.setBlock(g.ft, E.p2o(fo), "translateY(" + f2(14 * (1 - E.p3o(fo))) + "px)", 4 * (1 - E.p3o(fo)));
+        ICON[i](t, S0);
+      }
+
+      // ---- the kicker: in with move 1 (from below), out with move 5 (to the left) ----
+      var KL = $("kickL"), KFB = $("wbKg"), KD0 = $("kd0"), KD1 = $("kd1"), KCLK = $("kclk");
+      (function () {
+        var h = '<defs><linearGradient id="gK" x1="0" y1="-26" x2="0" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fbefc8"/><stop offset="0.5" stop-color="#e8cb86"/><stop offset="1" stop-color="#9c7a35"/></linearGradient></defs>' +
+          '<circle r="25" fill="rgba(8,17,42,0.7)" stroke="url(#gK)" stroke-width="3.4"/>';
+        for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6, r0 = i % 3 === 0 ? 16.5 : 18.5, r1 = 21.5;
+          h += '<line x1="' + f2(r0 * Math.sin(a)) + '" y1="' + f2(-r0 * Math.cos(a)) + '" x2="' + f2(r1 * Math.sin(a)) + '" y2="' + f2(-r1 * Math.cos(a)) + '" stroke="' + (i % 3 === 0 ? "#f3e2ae" : "rgba(244,239,227,0.55)") + '" stroke-width="' + (i % 3 === 0 ? 2.4 : 1.6) + '" stroke-linecap="round"/>'; }
+        h += '<line id="khh" x1="0" y1="3" x2="0" y2="-11.5" stroke="#f3e2ae" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<line id="kmh" x1="0" y1="4" x2="0" y2="-19" stroke="#fff6dc" stroke-width="2.4" stroke-linecap="round"/><circle r="2.8" fill="#fff6dc"/>';
+        KCLK.innerHTML = h;
+      })();
+      var KHH = $("khh"), KMH = $("kmh");
+      function renderKicker(t) {
+        var tk = t + 0.03, a = offIn(t - 0.03, 0), b = offOut(t + 0.025, 4);
+        if (b[2] >= 1) { S(KL, "display", "none"); return; }
+        S(KL, "display", "block");
+        var a2 = offIn(t - 0.03 - 1 / 60, 0), b2 = offOut(t + 0.025 - 1 / 60, 4);
+        var ox = a[0] + b[0], oy = a[1] + b[1], vx = (ox - a2[0] - b2[0]) * 60, vy = (oy - a2[1] - b2[1]) * 60, sp = Math.sqrt(vx * vx + vy * vy);
+        var horiz = Math.abs(vx) > Math.abs(vy), bl = Math.min(60, sp * 0.0055);
+        S(KL, "transform", "translate(" + f2(ox) + "px," + f2(oy) + "px)");
+        A(KFB, "stdDeviation", horiz ? f2(bl) + " 0" : "0 " + f2(bl));
+        S(KL, "filter", bl > 0.4 ? "url(#wbK)" : "none");
+        S(KL, "opacity", f3((0.4 + 0.6 * E.p2o(a[2])) * (1 - 0.6 * E.p2i(b[2]))));
+        // the move number rolls up on each cut; the minute hand ticks one notch (11:55 -> 11:59)
+        var pos = 1, notch = 0, kfl = 0;
+        for (var j = 1; j < 5; j++) { pos += E.p4o(seg(t, MS[j] - 0.04, 0.26)); notch += E.bo(seg(t, MS[j] - 0.01, 0.16), 3); kfl += flash(t, MS[j] - 0.01, 0.02, 0.22); }
+        var d0 = Math.floor(pos + 1e-6), f = pos - d0; if (f < 1e-4) f = 0;
+        BK.T(KD0, String(d0)); BK.T(KD1, String(Math.min(5, d0 + 1)));
+        S(KD0, "transform", "translateY(" + f2(-f * 56) + "px)"); S(KD1, "transform", "translateY(" + f2((1 - f) * 56) + "px)");
+        S(KD1, "visibility", f > 0 ? "visible" : "hidden");
+        A(KMH, "transform", "rotate(" + f2(330 + 6 * notch) + ")"); A(KHH, "transform", "rotate(" + f2(357.5 + 0.5 * notch) + ")");
+        S(KCLK, "filter", "drop-shadow(0 0 " + f2(7 + 16 * kfl) + "px rgba(255,226,160," + f3(Math.min(0.95, 0.4 + 0.5 * kfl)) + "))");
+      }
+
+      // ---- sparks, shockwave, whip streaks ----
+      var spk = el("svg", { viewBox: "0 0 1080 1920", width: 1080, height: 1920, class: "bk-svg" }, $("Lspk"));
+      var STH = el("rect", { x: 0, y: NCY - 2, width: 1080, height: 4, fill: "url(#gStrH)", opacity: 0 }, spk);
+      var STHs = el("rect", { x: 0, y: NCY - 34, width: 1080, height: 68, fill: "url(#gStrH)", filter: "url(#fB14)", opacity: 0 }, spk);
+      var STV = el("rect", { x: 538, y: 0, width: 4, height: 1920, fill: "url(#gStrV)", opacity: 0 }, spk);
+      var STVs = el("rect", { x: 506, y: 0, width: 68, height: 1920, fill: "url(#gStrV)", filter: "url(#fB14)", opacity: 0 }, spk);
+      var SPK = []; for (var q = 0; q < 40; q++) SPK.push(el("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: q % 3 ? "#ffe9b8" : "#fffaf0", "stroke-linecap": "round", "stroke-width": 2, opacity: 0 }, spk));
+      function mkBurst(t0, seed, n, mode) {
+        var r = BK.mulberry32(seed), P = [];
+        for (var i = 0; i < n; i++) {
+          var a, ox, oy;
+          if (mode === "side") { var sd = i % 2 ? 1 : -1; a = (sd > 0 ? 0 : Math.PI) + sd * (-0.12 - r() * 0.5); ox = 540 + sd * (70 + r() * 290); oy = NB + 4; }
+          else { a = (i / n) * 2 * Math.PI + (r() - 0.5) * 0.4; ox = 540 + Math.cos(a) * 330; oy = NCY + Math.sin(a) * 80; }
+          P.push({ a: a, ox: ox, oy: oy, v: 700 + r() * 1000, life: 0.35 + r() * 0.4, w: 1.6 + r() * 2.4 });
+        }
+        return { t0: t0, P: P };
+      }
+      var BURSTS = [mkBurst(MS[0] + 0.6, 101, 24, "radial"), mkBurst(MS[1] + 0.6, 202, 22, "side"), mkBurst(MS[2] + 0.6, 303, 38, "radial"), mkBurst(MS[4] + 0.6, 505, 24, "radial")];
+      function sparks(t) {
+        var used = 0;
+        for (var b = 0; b < BURSTS.length; b++) {
+          var B = BURSTS[b], tau = t - B.t0; if (tau < 0 || tau > 0.8) continue;
+          for (var i = 0; i < B.P.length && used < SPK.length; i++) {
+            var s = B.P[i], e = SPK[used++];
+            if (tau > s.life) { A(e, "opacity", 0); continue; }
+            var x = tau / s.life, dist = s.v * 0.22 * (1 - Math.exp(-tau / 0.22)), sp = s.v * Math.exp(-tau / 0.22), len = Math.max(4, sp * 0.03);
+            var ca = Math.cos(s.a), sa = Math.sin(s.a);
+            A(e, "x1", f2(s.ox + ca * dist)); A(e, "y1", f2(s.oy + sa * dist)); A(e, "x2", f2(s.ox + ca * (dist - len))); A(e, "y2", f2(s.oy + sa * (dist - len)));
+            A(e, "stroke-width", f2(s.w * (1 - 0.5 * x))); A(e, "opacity", f3((1 - x * x) * 0.95));
+          }
+        }
+        for (; used < SPK.length; used++) A(SPK[used], "opacity", 0);
+      }
+      function shock(t) {
+        var k = t - (MS[2] + 0.6);
+        if (k >= 0 && k < 0.55) {
+          var x = k / 0.55;
+          A(fx.shock, "r", f2(100 + 620 * E.p3o(x))); A(fx.shock, "stroke-width", f2(26 * (1 - x) + 3)); A(fx.shock, "opacity", f3(0.8 * (1 - x) * (1 - x)));
+          A(fx.shock2, "r", f2(90 + 560 * E.p3o(x))); A(fx.shock2, "opacity", f3(0.9 * (1 - x)));
+        } else { A(fx.shock, "opacity", 0); A(fx.shock2, "opacity", 0); }
+      }
+      var CUTS = [[0, 0], [3.6, 1], [7.2, 0], [10.8, 1], [14.4, 0], [17.8, 1]];   // [time, horizontal?]
+      function streaks(t) {
+        var h = 0, v = 0;
+        for (var c = 0; c < CUTS.length; c++) { var k = flash(t, CUTS[c][0] - 0.05, 0.04, 0.1); if (CUTS[c][1]) h = Math.max(h, k); else v = Math.max(v, k); }
+        A(STH, "opacity", f3(0.75 * h)); A(STHs, "opacity", f3(0.4 * h)); A(STV, "opacity", f3(0.75 * v)); A(STVs, "opacity", f3(0.4 * v));
+      }
+      function flarePos(i) {
+        var n = NUM[i];
+        if (i === 0 || i === 4) return [n.inkR - 52, NCY - 48, 1.3];
+        if (i === 1) return [540, NB, 1.6];
+        if (i === 2) return [540, NCY, 1.8];
+        return [n.inkL + 70, NCY - 62, 1.3];
+      }
+
+      function render(t) {
+        for (var i = 0; i < 5; i++) renderMove(t, i);
+        renderKicker(t);
+        var best = 0, bi = -1;
+        for (i = 0; i < 5; i++) { var fk = flash(t, MS[i] + 0.59, 0.03, 0.26); if (fk > best) { best = fk; bi = i; } }
+        if (bi >= 0 && best > 0.003) { var fp = flarePos(bi); BK.flareAt(fx, fp[0], fp[1], best, fp[2]); } else BK.flareAt(fx, 0, 0, 0);
+        shock(t); sparks(t); streaks(t);
+      }
+
+      var tl = gsap.timeline({ paused: true });
+      usBG.drive(tl, T0, DUR);
+      var PX = { t: 0 };
+      tl.to(PX, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { render(PX.t); } }, 0);
+      render(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

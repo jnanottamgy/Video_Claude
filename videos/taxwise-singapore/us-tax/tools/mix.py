@@ -74,7 +74,59 @@ def cue(t, name, rel=-8.0, **o):
 
 
 def build_cues():
-    pass                                                   # filled from the scene builders' cue lists
+    hook_cues()
+    moves_cues()
+    brand_cues()
+
+
+def hook_cues():
+    pass                                                   # filled from the hook builder's cue list
+
+
+def moves_cues():
+    pass                                                   # filled from the moves builder's cue list
+
+
+def brand_cues():
+    # ---- us_brand (builder G's cue list): the deadline, TaxWise, the CTA; a calm breakdown in the music
+    cue(24.00, "pop", -14)                                 # calendar icon
+    cue(24.06, "woosh-5", -13, hp=250)                     # APRIL 15 rises
+    cue(24.10, "counter", -15, len=0.64)                   # 2027 odometer roll (digits land 24.54-24.74)
+    cue(24.30, "woosh-3", -15, hp=300)                     # the calendar page tears off
+    cue(24.60, "pop", -11)                                 # BONUS chip pops
+    cue(24.72, "shine", -15)                               # sweep across BONUS
+    cue(25.80, "shine", -13)                               # sweep across the date, chip pulse
+    cue(26.20, "woosh-4", -13, hp=200)                     # the deadline card clears
+    cue(26.30, "slow-woosh", -17, hp=300)                  # a comet draws the ring
+    cue(26.45, "woosh-5", -13, hp=250)                     # T drops
+    cue(26.55, "woosh-5", -14, hp=250, pitch=-2)           # W rises
+    cue(27.00, "shine", -8)                                # the diamond pops: glint, streak, shockwave
+    cue(27.00, "chime", -12)
+    cue(27.00, "impact-bass-1", -16, hp=90)
+    cue(27.30, "shine", -14)                               # big shine across the mark
+    cue(27.55, "woosh-5", -16, hp=300, pitch=3)            # wordmark rises letter by letter
+    cue(28.20, "cinematic-woosh", -12, hp=150)             # fly-up into the header, the card rises
+    for k, t in enumerate([28.80, 29.40, 30.00, 30.60]):
+        cue(t, "click-soft", -8)
+        cue(t, "pop", -13, pitch=k)                        # each check climbs a semitone
+    cue(30.72, "shine", -9)                                # flash-all
+    cue(30.80, "woosh-3", -12, hp=200)                     # the card tips away
+    cue(30.90, "sword-slash-3", -12, hp=250)               # DM US "TAX" pill slams in
+    cue(30.90, "nextel", -12)                              # ...a message chirp
+    cue(31.20, "click-soft", -16)                          # or visit twchartered.com
+    cue(31.80, "woosh-5", -16, hp=400, pitch=4)            # the pill pulses, the plane "sends"
+    cue(32.403, "cinematic-woosh", None, abs=-22, rev=True, end=DROP2)   # the inhale through the silence
+    # ---- us_end: the logo explodes out of the point on the drop
+    cue(DROP2, "cinematic-electric-hit", -2, hp=40)
+    cue(DROP2, "sword-impact", -8, hp=120)
+    cue(33.78, "shine", -11)                               # glint and streak on the diamond
+    for k, t in enumerate([34.00, 34.05, 34.11]):
+        cue(t, "click-soft", -16, pitch=k * 2)             # BANGALORE · CHENNAI · SINGAPORE
+    cue(34.16, "pop", -17, pitch=7)                        # the pin
+    cue(34.80, "shine", -15)                               # hairline flares
+    cue(FINAL, "shine", -8)                                # big shine on the last 808 hit
+    cue(FINAL, "chime", -15)
+    cue(36.50, "chime", -18, pitch=5)                      # the share line
 
 
 def render_cues(music):

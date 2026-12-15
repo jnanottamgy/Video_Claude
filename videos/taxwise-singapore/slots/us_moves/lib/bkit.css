@@ -1,0 +1,31 @@
+/* Builder B kit (why_tax / why_zero / why_start): layers, the number engine, masks. Load after why.css. */
+.bk-layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 880px; pointer-events: none; }
+.bk-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+
+/* the number: absolutely placed cells (odometer wheels and glyph runs), gold metal clipped to the glyphs */
+.bk-num { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; visibility: hidden; }
+.bk-num-in { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; will-change: transform, filter; }
+.bk-col { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 50% 50%;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 9%, #000 18%, #000 82%, rgba(0,0,0,0.35) 91%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 9%, #000 18%, #000 82%, rgba(0,0,0,0.35) 91%, rgba(0,0,0,0) 100%); }
+.bk-g { position: absolute; left: 0; top: 0; display: block; font-family: var(--tw-sans); font-weight: 900; white-space: nowrap;
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; letter-spacing: 0; color: transparent;
+  -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat; transform-origin: 50% 50%; }
+
+/* masks for type rising out of a line: .bk-m (word, inline) / .bk-lm (line, block) hold a sliding .bk-i */
+.bk-m { display: inline-block; overflow: hidden; vertical-align: top; }
+.bk-lm { display: block; overflow: hidden; white-space: nowrap; }
+.bk-i { display: inline-block; will-change: transform; }
+
+/* kicker: "01" + hairline + the word (the word slides out from behind the hairline) */
+.bk-kicker { visibility: hidden; }
+.bk-kicker .bk-kn { display: inline-block; }
+.bk-hair { display: block; align-self: center; width: 56px; height: 2px; margin-top: 2px; transform-origin: 0% 50%;
+  background: linear-gradient(90deg, rgba(212,178,106,0.25) 0%, var(--tw-gold) 45%, var(--tw-gold-hi) 100%); }
+.bk-kwm { display: inline-block; overflow: hidden; padding: 6px 0; margin: -6px -10.2px -6px 0; }
+.bk-kw { display: inline-block; }
+
+/* heads / labels / feet start hidden; render(t) owns them */
+.bk-head, .bk-label, .bk-foot { visibility: hidden; transform-origin: 50% 50%; }
+.bk-head { white-space: nowrap; }
+.bk-foot { color: rgba(244, 239, 227, 0.62); text-wrap: balance; }

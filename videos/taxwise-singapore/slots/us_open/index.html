@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="./vendor/gsap.min.js"></script>
+    <link rel="stylesheet" href="./design/taxwise.css" />
+    <link rel="stylesheet" href="./design/why.css" />
+    <script src="./design/us-bg.js"></script>
+    <script src="./design/why-ring.js"></script>
+    <style>
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .gm { background-image: linear-gradient(180deg, #fff6d8 0%, #f0d58f 34%, #cfa75a 60%, #a57f3a 100%);
+        -webkit-background-clip: text; background-clip: text; color: transparent; }
+      /* gold + a sheen layer (background-position of the first layer drives the sweep) */
+      .gsh { background-image: linear-gradient(100deg, rgba(255,248,228,0) 0%, rgba(255,249,232,0.5) 35%, rgba(255,253,246,1) 50%, rgba(255,249,232,0.5) 65%, rgba(255,248,228,0) 100%),
+          linear-gradient(180deg, #fff6d8 0%, #f0d58f 34%, #cfa75a 60%, #a57f3a 100%);
+        background-size: 220px 100%, 100% 100%; background-repeat: no-repeat; background-position: -9999px 0px, 0px 0px;
+        -webkit-background-clip: text; background-clip: text; color: transparent; }
+      /* masked lines */
+      .hm { position: absolute; left: 0; width: 1080px; overflow: hidden; text-align: center; }
+      .ht { display: inline-block; font-family: var(--tw-sans); font-weight: 800; font-size: 78px; line-height: 1; letter-spacing: -0.01em;
+        color: var(--tw-ivory); white-space: nowrap; }
+      .ht .g { filter: drop-shadow(0 3px 0 rgba(50, 32, 6, 0.45)) drop-shadow(0 0 20px rgba(232, 196, 120, 0.28)); }
+      .lb { display: inline-block; font-family: var(--tw-sans); font-weight: 600; font-size: 34px; line-height: 1; letter-spacing: 0.3em; padding-left: 0.3em;
+        color: var(--tw-ivory-dim); white-space: nowrap; }
+
+      /* ---------------- the calendar (card-local coordinates: card at 260,610, 560 wide) ---------------- */
+      #calWrap { transform-origin: 540px 880px; }
+      #calGlow { position: absolute; left: 90px; top: 430px; width: 900px; height: 900px; border-radius: 50%; opacity: 0.3;
+        background: radial-gradient(circle at 50% 50%, rgba(232, 196, 120, 0.42) 0%, rgba(232, 196, 120, 0.14) 38%, rgba(232, 196, 120, 0) 68%); }
+      #calRip { position: absolute; left: 258px; top: 608px; width: 564px; height: 550px; box-sizing: border-box; border-radius: 28px; opacity: 0;
+        border: 3px solid rgba(255, 236, 190, 0.95); box-shadow: 0 0 24px rgba(240, 206, 140, 0.8), inset 0 0 18px rgba(240, 206, 140, 0.5); transform-origin: 50% 50%; }
+      #cal { position: absolute; left: 260px; top: 610px; width: 560px; height: 546px; }
+      #calBody { position: absolute; left: 0; top: 0; width: 560px; height: 546px; border-radius: 24px;
+        box-shadow: 0 46px 90px rgba(0, 0, 0, 0.62), 0 12px 30px rgba(0, 0, 0, 0.42), 0 0 80px rgba(232, 196, 120, 0.16); }
+      .stk { position: absolute; height: 432px; box-sizing: border-box; border-radius: 0 0 22px 22px; border: 1.5px solid rgba(212, 178, 106, 0.32); border-top: none;
+        background: linear-gradient(180deg, #111d40 0%, #070e22 100%); }
+      #stk2 { left: 14px; width: 532px; top: 114px; }
+      #stk1 { left: 7px; width: 546px; top: 109px; }
+      .pg { position: absolute; left: 0; top: 104px; width: 560px; height: 432px; }
+      .pc { position: absolute; left: 0; top: 0; width: 560px; height: 432px; box-sizing: border-box; border-radius: 0 0 22px 22px; overflow: hidden;
+        background: linear-gradient(180deg, #1c2c5e 0%, #13214b 42%, #0c1738 100%);
+        border: 1.5px solid rgba(212, 178, 106, 0.55); border-top: none;
+        box-shadow: inset 0 20px 30px rgba(0, 0, 0, 0.30), inset 0 -2px 0 rgba(255, 247, 222, 0.07); }
+      .perf { position: absolute; left: 16px; right: 16px; top: 8px; height: 5px;
+        background-image: radial-gradient(circle at 3px 2.5px, rgba(2, 5, 12, 0.85) 1.7px, rgba(2, 5, 12, 0) 2.4px); background-size: 12px 5px; }
+      .dec { position: absolute; left: 0; width: 560px; top: 33.5px; box-sizing: border-box; padding-left: 0.34em; text-align: center; font-family: var(--tw-sans);
+        font-weight: 800; font-size: 54px; line-height: 1; letter-spacing: 0.34em; white-space: nowrap; }
+      .day { position: absolute; left: 0; width: 560px; top: 83.5px; text-align: center; font-family: var(--tw-sans); font-weight: 900; font-size: 300px; line-height: 1;
+        letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap;
+        filter: drop-shadow(0 4px 0 rgba(50, 32, 6, 0.5)) drop-shadow(0 0 22px rgba(232, 196, 120, 0.26)); }
+      /* the tear-off pages: three hinged strips each, so the page can curl */
+      .page { position: absolute; left: 0; top: 104px; width: 560px; height: 432px; transform-origin: 280px 0px; transform-style: preserve-3d; visibility: hidden; }
+      .seg { position: absolute; left: 0; width: 560px; transform-origin: 280px 0px; transform-style: preserve-3d; }
+      .face { position: absolute; left: 0; top: 0; width: 560px; height: 144px; overflow: hidden; }
+      .face.last { border-radius: 0 0 22px 22px; }
+      .shade { position: absolute; left: 0; top: 0; width: 560px; height: 144px; opacity: 0;
+        background: linear-gradient(180deg, rgba(255, 248, 226, 0.95) 0%, rgba(255, 248, 226, 0.3) 100%); }
+      /* the gold header band and its binding */
+      #band { position: absolute; left: 0; top: 0; width: 560px; height: 104px; border-radius: 24px 24px 4px 4px; overflow: hidden;
+        background: linear-gradient(180deg, #fbefc8 0%, #ecd08e 30%, #d2ad62 64%, #a8843d 100%);
+        box-shadow: inset 0 2px 0 rgba(255, 250, 232, 0.85), inset 0 -3px 6px rgba(80, 52, 12, 0.45); }
+      #bandTx { position: absolute; left: 0; width: 560px; top: 47px; box-sizing: border-box; padding-left: 0.26em; text-align: center; font-family: var(--tw-sans);
+        font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: 0.26em; color: #0b1530; white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 244, 214, 0.55); }
+      .hole { position: absolute; top: 15px; width: 18px; height: 11px; border-radius: 50%; background: #0a1022;
+        box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 250, 232, 0.6); }
+      #bandSheen { position: absolute; left: 0; top: -30px; width: 150px; height: 170px; transform: translateX(-300px) skewX(-18deg);
+        background: linear-gradient(90deg, rgba(255, 255, 250, 0) 0%, rgba(255, 255, 250, 0.6) 50%, rgba(255, 255, 250, 0) 100%); }
+      #rings { position: absolute; left: 0; top: -30px; width: 560px; height: 70px; overflow: visible; }
+
+      /* ---------------- the clock ---------------- */
+      #clock { transform-origin: 540px 880px; visibility: hidden; }
+      #hands { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }
+      .rd { display: inline-flex; align-items: baseline; gap: 14px; white-space: nowrap; font-family: var(--tw-sans); font-weight: 800; line-height: 1;
+        filter: drop-shadow(0 3px 0 rgba(50, 32, 6, 0.45)) drop-shadow(0 0 22px rgba(232, 196, 120, 0.3)); }
+      .rd .rn { font-size: 76px; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+      .rd .rp { font-size: 46px; letter-spacing: 0.06em; }
+
+      /* ---------------- the drop ---------------- */
+      #rays { position: absolute; left: -560px; top: -220px; width: 2200px; height: 2200px; opacity: 0;
+        background:
+          repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 236, 190, 0) 0deg, rgba(255, 236, 190, 0.26) 2.6deg, rgba(255, 236, 190, 0) 6.5deg, rgba(255, 236, 190, 0) 15deg),
+          repeating-conic-gradient(from 6deg at 50% 50%, rgba(255, 236, 190, 0) 0deg, rgba(255, 236, 190, 0.12) 1.4deg, rgba(255, 236, 190, 0) 3.6deg, rgba(255, 236, 190, 0) 10deg);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 12%, #000 20%, rgba(0, 0, 0, 0.55) 31%, rgba(0, 0, 0, 0) 47%);
+        mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 12%, #000 20%, rgba(0, 0, 0, 0.55) 31%, rgba(0, 0, 0, 0) 47%); }
+      #burst { position: absolute; left: -210px; top: 500px; width: 1500px; height: 760px; opacity: 0;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 252, 240, 0.95) 0%, rgba(255, 232, 178, 0.6) 15%, rgba(240, 204, 130, 0.25) 36%,
+          rgba(232, 196, 120, 0.08) 58%, rgba(232, 196, 120, 0) 74%); }
+      #plate { position: absolute; left: 150px; top: 620px; width: 780px; height: 520px; opacity: 0;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(3, 6, 14, 0.80) 0%, rgba(3, 6, 14, 0.5) 46%, rgba(3, 6, 14, 0) 100%); }
+      #flare { position: absolute; left: -360px; top: 872px; width: 1800px; height: 16px; opacity: 0;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 250, 1) 0%, rgba(255, 236, 190, 0.7) 18%, rgba(240, 205, 130, 0.2) 52%, rgba(240, 205, 130, 0) 100%); }
+      #glint { position: absolute; left: 470px; top: 510px; width: 140px; height: 140px; opacity: 0; }
+      #glint i { position: absolute; left: 0; top: 67px; width: 140px; height: 6px; display: block;
+        background: radial-gradient(50% 50% at 50% 50%, #fffef6 0%, rgba(255, 240, 200, 0.8) 28%, rgba(255, 240, 200, 0) 100%); }
+      #glint i + i { left: 67px; top: 0; width: 6px; height: 140px; }
+      #title { visibility: hidden; }
+      #t5 { position: absolute; left: 0; width: 1080px; top: 689.8px; text-align: center; font-family: var(--tw-sans); font-weight: 900; font-size: 260px; line-height: 1;
+        letter-spacing: 0; transform-origin: 540px 132px; white-space: nowrap; }
+      #tMoves { position: absolute; left: 0; width: 1080px; top: 940px; box-sizing: border-box; padding-left: 0.03em; text-align: center; font-family: var(--tw-sans);
+        font-weight: 800; font-size: 104px; line-height: 1; letter-spacing: 0.03em; color: var(--tw-ivory); transform-origin: 540px 52px; white-space: nowrap; }
+      .tg { display: inline-block; font-family: var(--tw-sans); font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 0.16em; padding-left: 0.16em; white-space: nowrap;
+        filter: drop-shadow(0 2px 0 rgba(50, 32, 6, 0.45)) drop-shadow(0 0 16px rgba(232, 196, 120, 0.3)); }
+      #tagRule { position: absolute; left: 330px; top: 1306px; width: 420px; height: 2px; transform: scaleX(0); transform-origin: 50% 50%;
+        background: linear-gradient(90deg, rgba(212, 178, 106, 0) 0%, var(--tw-gold) 22%, var(--tw-gold-hi) 50%, var(--tw-gold) 78%, rgba(212, 178, 106, 0) 100%); }
+    </style>
+  </head>
+  <body style="margin: 0; background: #000">
+    <!-- us_open: reel frames 0-179 (180), T0 = 0.0, DUR = 6.0. The hook: the calendar tears to DEC 31, 11:59 PM in the silence, midnight strikes on the drop. -->
+    <div id="stage" class="why-stage" data-composition-id="main" data-start="0" data-duration="6" data-width="1080" data-height="1920">
+      <div id="scene" class="clip why-layer" data-start="0" data-duration="6" data-track-index="0">
+        <svg width="0" height="0" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+          <defs id="fdefs">
+            <filter id="vbCal" x="-20%" y="-40%" width="140%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="vbCalB" stdDeviation="0 0" /></filter>
+            <filter id="vbW" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur id="vbWB" stdDeviation="0 0" /></filter>
+          </defs>
+        </svg>
+        <div id="world" class="full">
+          <div id="fxBack" class="full" data-layout-ignore>
+            <div id="rays" data-layout-ignore></div>
+            <div id="burst" data-layout-ignore></div>
+          </div>
+
+          <!-- THE CLOCK (the ring from design/why-ring.js + ticks + hands) -->
+          <div id="clock" class="full">
+            <svg id="face" class="full" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true" data-layout-ignore></svg>
+            <div id="ringwrap" class="full" data-layout-ignore></div>
+            <div class="hm" id="readM" style="top: 984px; height: 100px" data-layout-allow-overflow data-layout-allow-occlusion>
+              <div class="rd" id="read" style="padding-top: 10px" data-layout-allow-overflow data-layout-allow-occlusion><span class="rn gm" data-layout-allow-occlusion>11:59</span><span class="rp gm" data-layout-allow-occlusion>PM</span></div>
+            </div>
+            <svg id="hands" class="full" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true" data-layout-ignore></svg>
+          </div>
+
+          <div id="plate" data-layout-ignore></div>
+          <svg id="shock" class="full" viewBox="0 0 1080 1920" width="1080" height="1920" style="overflow: visible" aria-hidden="true" data-layout-ignore>
+            <defs><filter id="shb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12" /></filter></defs>
+            <circle id="shA2" cx="540" cy="880" r="300" fill="none" stroke="rgba(255,226,160,0.8)" stroke-width="30" filter="url(#shb)" opacity="0" />
+            <circle id="shA" cx="540" cy="880" r="300" fill="none" stroke="#fff3d6" stroke-width="10" opacity="0" />
+            <circle id="shB" cx="540" cy="880" r="300" fill="none" stroke="#f0d58f" stroke-width="5" opacity="0" />
+          </svg>
+
+          <!-- THE CALENDAR -->
+          <div id="calWrap" class="full">
+            <div id="calGlow" data-layout-ignore></div>
+            <div id="calRip" data-layout-ignore></div>
+            <div id="cal" data-layout-allow-overflow data-layout-allow-occlusion>
+              <div id="calBody" data-layout-ignore></div>
+              <div id="stk2" class="stk" data-layout-ignore></div>
+              <div id="stk1" class="stk" data-layout-ignore></div>
+              <div class="pg" id="under" data-layout-allow-overflow data-layout-allow-occlusion>
+                <div class="pc"><div class="perf"></div><div class="dec gsh" id="uDec" data-layout-allow-overflow data-layout-allow-occlusion>DEC</div><div class="day gsh" id="uDay" data-layout-allow-overflow data-layout-allow-occlusion>1</div></div>
+              </div>
+              <div id="band">
+                <div id="bandTx" data-layout-allow-occlusion>DECEMBER 2026</div>
+                <div id="bandSheen" data-layout-ignore></div>
+              </div>
+              <svg id="rings" viewBox="0 -30 560 70" width="560" height="70" aria-hidden="true" data-layout-ignore></svg>
+            </div>
+          </div>
+
+          <!-- type -->
+          <div id="head">
+            <div class="hm" id="h1m" style="top: 400px; height: 98px" data-layout-allow-overflow data-layout-allow-occlusion><div class="ht" id="h1" style="margin-top: 10px" data-layout-allow-overflow data-layout-allow-occlusion>MOST TAX-SAVING</div></div>
+            <div class="hm" id="h2m" style="top: 490px; height: 98px" data-layout-allow-overflow data-layout-allow-occlusion><div class="ht" id="h2" style="margin-top: 10px" data-layout-allow-overflow data-layout-allow-occlusion>MOVES <span class="g gsh" id="h2g" data-layout-allow-overflow data-layout-allow-occlusion>EXPIRE ON</span></div></div>
+          </div>
+          <div class="hm" id="labM" style="top: 1198px; height: 56px" data-layout-allow-overflow data-layout-allow-occlusion><div class="lb" id="lab" style="margin-top: 10px" data-layout-allow-overflow data-layout-allow-occlusion>US TAX YEAR 2026</div></div>
+
+          <div id="flare" data-layout-ignore></div>
+          <div id="glint" data-layout-ignore><i></i><i></i></div>
+          <div id="title" class="full">
+            <div id="t5" class="gsh" data-layout-allow-overflow data-layout-allow-occlusion>5</div>
+            <div id="tMoves" data-layout-allow-overflow data-layout-allow-occlusion>MOVES</div>
+          </div>
+          <div class="hm" id="tagM" style="top: 1232px; height: 62px" data-layout-allow-overflow data-layout-allow-occlusion><div class="tg gm" id="tag" style="margin-top: 10px" data-layout-allow-overflow data-layout-allow-occlusion>TO MAKE BEFORE MIDNIGHT</div></div>
+          <div id="tagRule" data-layout-ignore></div>
+          <canvas id="sparks" width="1080" height="1920" class="full" data-layout-ignore></canvas>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        "use strict";
+        // ------------------------------------------------------------------ timing (local = reel seconds; T0 = 0)
+        var T0 = 0, DUR = 6.0;
+        var LAND = 3.0, SIL = 3.6, TICK2 = 4.2, DROP = 4.8, CLAP = 5.4, W0 = 5.74, W1 = 5.93;
+        var $ = function (id) { return document.getElementById(id); };
+        var NS = "http://www.w3.org/2000/svg";
+
+        // ------------------------------------------------------------------ helpers (pure functions of t; cached DOM writes)
+        function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+        function seg(t, t0, d) { return d <= 0 ? (t >= t0 ? 1 : 0) : clamp((t - t0) / d, 0, 1); }
+        function lerp(a, b, x) { return a + (b - a) * x; }
+        function sstep(a, b, x) { var k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
+        var E = {
+          p2o: function (x) { return 1 - (1 - x) * (1 - x); },
+          p3o: function (x) { return 1 - Math.pow(1 - x, 3); },
+          p4o: function (x) { return 1 - Math.pow(1 - x, 4); },
+          p2i: function (x) { return x * x; },
+          p3i: function (x) { return x * x * x; },
+          p2io: function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; },
+          p3io: function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; },
+          eo: function (x) { return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); },
+          sio: function (x) { return -(Math.cos(Math.PI * x) - 1) / 2; },
+          bo: function (x, s) { if (s === undefined) s = 1.70158; var c = s + 1; return 1 + c * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); }
+        };
+        function flash(t, t0, rise, tau) { if (t < t0) return 0; var k = t - t0; return k < rise ? E.p2o(k / rise) : Math.exp(-(k - rise) / tau); }
+        function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+        function f3(x) { return (Math.abs(x) < 5e-5 ? 0 : x).toFixed(3); }
+        function f2(x) { return (Math.abs(x) < 5e-4 ? 0 : x).toFixed(2); }
+        function S(el, p, v) { var c = el.__c || (el.__c = {}); if (c[p] !== v) { c[p] = v; el.style[p] = v; } }
+        function A(el, n, v) { v = String(v); var c = el.__a || (el.__a = {}); if (c[n] !== v) { c[n] = v; el.setAttribute(n, v); } }
+        function T(el, s) { if (el.__t !== s) { el.__t = s; el.textContent = s; } }
+        function vis(el, o) { S(el, "opacity", f3(clamp(o, 0, 1))); S(el, "visibility", o > 0.002 ? "visible" : "hidden"); }
+        function blurF(b, extra) { return (b > 0.05 ? "blur(" + f2(b) + "px)" : "") + (extra ? " " + extra : "") || "none"; }
+        function svg(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+        var stage = $("stage");
+        usBG.mount(stage);
+
+        // ------------------------------------------------------------------ build: binding rings, holes
+        var HX = [];
+        for (var i = 0; i < 9; i++) HX.push(56 + i * 56);
+        var band = $("band"), rings = $("rings");
+        var rdefs = svg("defs", {}, rings);
+        var rg = svg("linearGradient", { id: "ringG", x1: "0", y1: "0", x2: "1", y2: "0" }, rdefs);
+        [[0, "#8f6a2c"], [0.35, "#f6e2a8"], [0.55, "#fff6d8"], [0.8, "#c9a35a"], [1, "#7c5a22"]].forEach(function (s) { svg("stop", { offset: s[0], "stop-color": s[1] }, rg); });
+        HX.forEach(function (x) {
+          var h = document.createElement("div"); h.className = "hole"; h.style.left = (x - 9) + "px"; band.insertBefore(h, band.firstChild);
+          svg("path", { d: "M" + (x - 5) + " 21 L" + (x - 5) + " -9 A5 5 0 0 1 " + (x + 5) + " -9 L" + (x + 5) + " 3", fill: "none", stroke: "rgba(0,0,0,0.45)",
+            "stroke-width": "6", "stroke-linecap": "round", transform: "translate(1.5 2.5)" }, rings);
+          svg("path", { d: "M" + (x - 5) + " 21 L" + (x - 5) + " -9 A5 5 0 0 1 " + (x + 5) + " -9 L" + (x + 5) + " 3", fill: "none", stroke: "url(#ringG)",
+            "stroke-width": "5", "stroke-linecap": "round" }, rings);
+        });
+
+        // ------------------------------------------------------------------ build: the tear-off page pool (3 hinged strips each)
+        var fdefs = $("fdefs");
+        function pageContent(off) {
+          return '<div class="pc" style="top:' + (-off) + 'px"><div class="perf"></div><div class="dec gm" data-layout-allow-overflow data-layout-allow-occlusion>DEC</div>' +
+            '<div class="day gm" data-layout-allow-overflow data-layout-allow-occlusion>1</div></div><div class="shade"></div>';
+        }
+        var POOL = [];
+        for (var p = 0; p < 6; p++) {
+          var pg = document.createElement("div"); pg.className = "page"; pg.id = "tp" + p; pg.setAttribute("data-layout-ignore", "");
+          var f1 = document.createElement("div"); f1.className = "face"; f1.innerHTML = pageContent(0);
+          var s2 = document.createElement("div"); s2.className = "seg"; s2.style.top = "144px"; s2.style.height = "288px";
+          var f2e = document.createElement("div"); f2e.className = "face"; f2e.innerHTML = pageContent(144);
+          var s3 = document.createElement("div"); s3.className = "seg"; s3.style.top = "144px"; s3.style.height = "144px";
+          var f3e = document.createElement("div"); f3e.className = "face last"; f3e.innerHTML = pageContent(288);
+          pg.appendChild(f1); pg.appendChild(s2); s2.appendChild(f2e); s2.appendChild(s3); s3.appendChild(f3e);
+          $("cal").insertBefore(pg, $("rings"));
+          var flt = svg("filter", { id: "pvb" + p, x: "-10%", y: "-40%", width: "120%", height: "180%", "color-interpolation-filters": "sRGB" }, fdefs);
+          var fb = svg("feGaussianBlur", { stdDeviation: "0 0" }, flt);
+          POOL.push({ el: pg, s2: s2, s3: s3, faces: [f1, f2e, f3e], days: [].slice.call(pg.querySelectorAll(".day")), shades: [].slice.call(pg.querySelectorAll(".shade")), fb: fb, url: "url(#pvb" + p + ")" });
+        }
+        // rings above the flying pages? no: a torn page flies in front of everything on the card
+        $("cal").appendChild($("rings"));
+        POOL.forEach(function (sl) { $("cal").appendChild(sl.el); });
+
+        // the flip run: [frame, from, to]. One page per beat (0.0, 0.6, 1.2), then it accelerates and skips; 31 lands at 3.0
+        var TEARS = [[0, 1, 2], [18, 2, 3], [36, 3, 4], [44, 4, 5], [50, 5, 6], [55, 6, 7], [59, 7, 8], [63, 8, 10], [66, 10, 12], [69, 12, 14],
+          [72, 14, 16], [74, 16, 18], [76, 18, 20], [78, 20, 22], [80, 22, 24], [82, 24, 26], [84, 26, 28], [86, 28, 30], [87, 30, 31]];
+        TEARS = TEARS.map(function (r, k) {
+          var t0 = r[0] / 30, nx = k + 1 < TEARS.length ? TEARS[k + 1][0] / 30 : t0 + 0.16;
+          var d = clamp(1.6 * (nx - t0), 0.17, 0.5);
+          if (k === TEARS.length - 1) d = 0.16;
+          return { t: t0, from: r[1], to: r[2], d: d, s: (k === TEARS.length - 1) ? 1 : (k % 2 ? 1 : -1), k: k };
+        });
+
+        // ------------------------------------------------------------------ build: the clock face, ticks, hands
+        $("ringwrap").innerHTML = whyRing.markup({ id: "ring" });
+        var ringThin = $("ring-thin"), ringThinGlow = $("ring-thinglow"), ringGlow = $("ring-glow");
+        var face = $("face"), fdf = svg("defs", {}, face);
+        var fg = svg("radialGradient", { id: "faceG", cx: "540", cy: "860", r: "300", gradientUnits: "userSpaceOnUse" }, fdf);
+        [[0, "rgba(22,36,78,0.80)"], [0.7, "rgba(9,16,38,0.86)"], [1, "rgba(5,9,22,0.92)"]].forEach(function (s) { svg("stop", { offset: s[0], "stop-color": s[1] }, fg); });
+        var tg = svg("linearGradient", { id: "tickG", x1: "0", y1: "600", x2: "0", y2: "660", gradientUnits: "userSpaceOnUse" }, fdf);
+        [[0, "#fff6d8"], [0.5, "#e8cb86"], [1, "#b08a3e"]].forEach(function (s) { svg("stop", { offset: s[0], "stop-color": s[1] }, tg); });
+        var faceDisc = svg("circle", { cx: 540, cy: 880, r: 292, fill: "url(#faceG)" }, face);
+        var faceHair = svg("circle", { cx: 540, cy: 880, r: 222, fill: "none", stroke: "rgba(212,178,106,0.22)", "stroke-width": 1.5 }, face);
+        var TICKS = [], RT = mulberry32(31121);
+        for (var ti = 0; ti < 60; ti++) {
+          var gq = svg("g", { transform: "rotate(" + (ti * 6) + " 540 880)" }, face), big = ti % 5 === 0, major = ti % 15 === 0, ln;
+          if (big) ln = svg("line", { x1: 540, y1: 880 - 278, x2: 540, y2: 880 - (major ? 226 : 240), stroke: "url(#tickG)", "stroke-width": major ? 10 : 7, "stroke-linecap": "round" }, gq);
+          else ln = svg("line", { x1: 540, y1: 880 - 276, x2: 540, y2: 880 - 262, stroke: "rgba(244,239,227,0.5)", "stroke-width": 2.5, "stroke-linecap": "round" }, gq);
+          TICKS.push({ el: ln, i: ti, h: RT(), big: big });
+        }
+        var hs = $("hands"), hdf = svg("defs", {}, hs);
+        var hg = svg("linearGradient", { id: "handG", x1: "528", y1: "0", x2: "552", y2: "0", gradientUnits: "userSpaceOnUse" }, hdf);
+        [[0, "#a57f3a"], [0.45, "#fff3cf"], [0.6, "#e8cb86"], [1, "#9c7a35"]].forEach(function (s) { svg("stop", { offset: s[0], "stop-color": s[1] }, hg); });
+        var hH = svg("g", {}, hs), hM = svg("g", {}, hs), hS = svg("g", {}, hs);
+        svg("path", { d: "M540 912 L540 736", stroke: "url(#handG)", "stroke-width": 17, "stroke-linecap": "round" }, hH);
+        svg("path", { d: "M540 918 L540 646", stroke: "url(#handG)", "stroke-width": 10, "stroke-linecap": "round" }, hM);
+        svg("line", { x1: 540, y1: 948, x2: 540, y2: 606, stroke: "#fff1cf", "stroke-width": 3.5, "stroke-linecap": "round" }, hS);
+        svg("circle", { cx: 540, cy: 936, r: 9, fill: "#f3e2ae" }, hS);
+        var cap = svg("g", {}, hs);
+        svg("circle", { cx: 540, cy: 880, r: 17, fill: "#e8cb86", stroke: "#fff3cf", "stroke-width": 2 }, cap);
+        svg("circle", { cx: 540, cy: 880, r: 6, fill: "#0b1530" }, cap);
+
+        // ------------------------------------------------------------------ build: sparks (the midnight strike)
+        var SP = [], RS = mulberry32(48012);
+        for (var sp = 0; sp < 66; sp++) {
+          var hero = sp < 18, spd = (hero ? 950 : 650) + 1500 * Math.pow(RS(), 1.5), ox, oy, ang;
+          if (hero) { ox = 540 + (RS() - 0.5) * 40; oy = 584 + (RS() - 0.5) * 24; ang = -Math.PI / 2 + (RS() - 0.5) * 2.6; }
+          else { var th = RS() * Math.PI * 2; ox = 540 + Math.cos(th) * 300; oy = 880 + Math.sin(th) * 300; ang = th + (RS() - 0.5) * 0.6; }
+          SP.push({ ox: ox, oy: oy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 80, k: hero ? 1.6 + 0.8 * RS() : 2.4 + 2.2 * RS(), g: 300 + 380 * RS(),
+            life: hero ? 1.0 + 0.4 * RS() : 0.55 + 0.7 * RS(), sz: hero ? 3.4 + 2.0 * RS() : 1.8 + 2.4 * RS(), dl: RS() * 0.04, hero: hero });
+        }
+        var scv = $("sparks"), sx = scv.getContext("2d");
+        function spos(s, a) { var f = (1 - Math.exp(-s.k * a)) / s.k; return [s.ox + s.vx * f, s.oy + s.vy * f + 0.5 * s.g * a * a]; }
+        function drawSparks(t) {
+          sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, 1080, 1920);
+          var a0 = t - DROP;
+          if (a0 <= 0 || a0 > 1.5) return;
+          sx.globalCompositeOperation = "lighter"; sx.lineCap = "round";
+          for (var n = 0; n < SP.length; n++) {
+            var s = SP[n], a = a0 - s.dl;
+            if (a <= 0 || a >= s.life) continue;
+            var pp = spos(s, a), q = spos(s, Math.max(0, a - 0.03)), fd = 1 - a / s.life;
+            var al = Math.pow(fd, 1.3) * Math.min(1, a / 0.025);
+            var gg = Math.round(246 - 50 * (1 - fd)), b = Math.round(228 - 120 * (1 - fd));
+            sx.strokeStyle = "rgba(255," + gg + "," + b + "," + ((s.hero ? 0.34 : 0.26) * al).toFixed(3) + ")";
+            sx.lineWidth = s.sz * (s.hero ? 4.2 : 3.2); sx.beginPath(); sx.moveTo(q[0], q[1]); sx.lineTo(pp[0], pp[1]); sx.stroke();
+            sx.strokeStyle = "rgba(255," + gg + "," + b + "," + al.toFixed(3) + ")";
+            sx.lineWidth = s.sz * (0.55 + 0.45 * fd); sx.beginPath(); sx.moveTo(q[0], q[1]); sx.lineTo(pp[0], pp[1]); sx.stroke();
+          }
+        }
+
+        // ------------------------------------------------------------------ element refs
+        var h1 = $("h1"), h2 = $("h2"), h2g = $("h2g"), lab = $("lab");
+        var calWrap = $("calWrap"), calGlow = $("calGlow"), calRip = $("calRip"), uDay = $("uDay"), uDec = $("uDec"), bandSheen = $("bandSheen");
+        var vbCalB = $("vbCalB"), vbWB = $("vbWB"), world = $("world");
+        var clock = $("clock"), read = $("read");
+        var rays = $("rays"), burst = $("burst"), plate = $("plate"), flare = $("flare"), glint = $("glint");
+        var shA = $("shA"), shA2 = $("shA2"), shB = $("shB");
+        var title = $("title"), t5 = $("t5"), tMoves = $("tMoves"), tag = $("tag"), tagRule = $("tagRule");
+
+        // ------------------------------------------------------------------ the head and the label
+        function renderType(t) {
+          var u1 = seg(t, -0.12, 0.5), u2 = seg(t, 0.30, 0.32), q1 = seg(t, 3.28, 0.22), q2 = seg(t, 3.31, 0.22);
+          var y1 = 112 * (1 - E.p4o(u1)) - 118 * E.p3i(q1), b1 = 7 * (1 - E.p3o(u1)) + 7 * E.p2i(q1);
+          var y2 = 112 * (1 - E.p4o(u2)) - 118 * E.p3i(q2), b2 = 9 * (1 - E.p3o(u2)) + 7 * E.p2i(q2);
+          var sh = "drop-shadow(0 4px 16px rgba(2,4,10,0.55))";
+          S(h1, "transform", "translateY(" + f2(y1) + "%)"); S(h1, "filter", blurF(b1, sh));
+          S(h1, "visibility", q1 >= 1 ? "hidden" : "visible");
+          S(h2, "transform", "translateY(" + f2(y2) + "%)"); S(h2, "filter", blurF(b2, sh));
+          S(h2, "visibility", t < 0.3 || q2 >= 1 ? "hidden" : "visible");
+          var gs = seg(t, 0.70, 0.5);   // a light sweep across EXPIRE ON
+          S(h2g, "backgroundPosition", (gs > 0 && gs < 1 ? f2(lerp(-240, 440, E.p2io(gs))) + "px 0px" : "-9999px 0px") + ", 0px 0px");
+          // US TAX YEAR 2026: rises on the 1.2 beat, drops out at 3.40
+          var ul = seg(t, 1.12, 0.42), ql = seg(t, 3.28, 0.2);
+          S(lab, "transform", "translateY(" + f2(118 * (1 - E.p4o(ul)) + 118 * E.p3i(ql)) + "%)");
+          S(lab, "filter", blurF(6 * (1 - E.p3o(ul)) + 5 * E.p2i(ql)));
+          S(lab, "visibility", t < 1.12 || ql >= 1 ? "hidden" : "visible");
+        }
+
+        // ------------------------------------------------------------------ the calendar
+        function tearPose(r, u) {
+          var s = r.s, last = r.k === TEARS.length - 1;
+          if (last) u = Math.pow(u, 0.6);   // the last page rips: front-loaded, clear of 31 by the 3.0 punch
+          var th = 104 * Math.pow(u, 1.5);
+          var cl = sstep(0, 0.28, u) * (1 - 0.75 * sstep(0.4, 1, u));
+          return {
+            th: th, p2: 30 * cl, p3: 46 * cl,
+            tx: s * (last ? 190 : 130) * u * u, ty: -210 * u * u, tz: 150 * Math.pow(u, 1.3),
+            rz: s * (last ? 16 : 11) * Math.pow(u, 1.3), ry: s * 16 * u,
+            o: 1 - sstep(0.5, 0.94, u),
+            w: (last ? 1.8 : 1) * 156 * Math.sqrt(Math.max(u, 1e-6)) / r.d          // angular speed, deg/s
+          };
+        }
+        function renderCal(t) {
+          // the page under the tearing ones
+          var n = 1, k, r;
+          for (k = 0; k < TEARS.length; k++) if (t >= TEARS[k].t) n = TEARS[k].to;
+          T(uDay, String(n));
+          // the tearing pages
+          var used = {};
+          for (k = 0; k < TEARS.length; k++) {
+            r = TEARS[k];
+            var u = (t - r.t) / r.d;
+            if (u < 0 || u >= 1) continue;
+            var sl = POOL[k % POOL.length]; used[k % POOL.length] = 1;
+            var P = tearPose(r, u);
+            S(sl.el, "visibility", "visible"); S(sl.el, "zIndex", String(40 - k));
+            S(sl.el, "transform", "perspective(1500px) translate3d(" + f2(P.tx) + "px," + f2(P.ty) + "px," + f2(P.tz) + "px) rotateY(" + f3(P.ry) + "deg) rotateZ(" + f3(P.rz) + "deg) rotateX(" + f3(P.th) + "deg)");
+            S(sl.s2, "transform", "rotateX(" + f3(P.p2) + "deg)");
+            S(sl.s3, "transform", "rotateX(" + f3(P.p3) + "deg)");
+            var bl = Math.min(16, 0.02 * P.w);
+            A(sl.fb, "stdDeviation", f2(bl * 0.3) + " " + f2(bl));
+            var angs = [P.th, P.th + P.p2, P.th + P.p2 + P.p3];
+            for (var j = 0; j < 3; j++) {
+              T(sl.days[j], String(r.from));
+              S(sl.faces[j], "opacity", f3(P.o));
+              S(sl.faces[j], "filter", bl > 0.3 ? sl.url : "none");
+              var a = Math.min(angs[j], 120) * Math.PI / 180;
+              S(sl.shades[j], "opacity", f3(clamp(0.05 + 0.32 * Math.sin(Math.min(a, Math.PI / 2)) - 0.2 * Math.max(0, angs[j] - 90) / 30, 0, 0.42)));
+            }
+          }
+          for (var q = 0; q < POOL.length; q++) if (!used[q]) S(POOL[q].el, "visibility", "hidden");
+
+          // the group: settles in, a slow push, the 31 punch, then shrinks up and back in the silence, flies off on the drop
+          var e0 = E.p3o(seg(t, 0, 0.7));
+          var sB = lerp(1.045, 1, e0) * (1 + 0.03 * E.sio(seg(t, 0.5, 2.9)));
+          var yB = lerp(18, 0, e0);
+          var pb = t >= LAND ? 0.075 * Math.exp(-(t - LAND) / 0.13) * Math.cos(2 * Math.PI * (t - LAND) / 0.5) : 0;
+          sB *= 1 + pb;
+          var kk = E.p3io(seg(t, 3.34, 0.30)), dr = E.sio(seg(t, 3.64, 1.16));
+          var sS = 0.44 - 0.015 * dr;
+          var s = lerp(sB, sS, kk);
+          var dy = lerp(yB, (446 - 6 * dr) - (880 - 7 * s), kk), rx = 10 * kk, rz = 0;
+          var fo = seg(t, DROP, 0.32), o = 1, vb = 0;
+          if (fo > 0) { dy += -1150 * (0.5 * fo + 0.5 * fo * fo); rz = -7 * fo; s *= 1 + 0.25 * fo; o = 1 - sstep(0.55, 1, fo); vb = fo < 1 ? 34 * Math.sqrt(fo) : 0; }
+          vis(calWrap, o);
+          S(calWrap, "transform", "translate(0px," + f2(dy) + "px) perspective(1800px) rotateX(" + f3(rx) + "deg) rotateZ(" + f3(rz) + "deg) scale(" + s.toFixed(5) + ")");
+          var flt = (vb > 0.3 ? "url(#vbCal) " : "") + (kk > 0.001 ? "brightness(" + f3(1 - 0.16 * kk) + ")" : "");
+          A(vbCalB, "stdDeviation", "0 " + f2(vb));
+          S(calWrap, "filter", flt || "none");
+          // the 31 punch: number flares, glow, a ripple off the card
+          var pf = flash(t, LAND - 0.005, 0.02, 0.2);
+          S(uDay, "filter", "drop-shadow(0 4px 0 rgba(50,32,6,0.5)) drop-shadow(0 0 " + f2(22 + 26 * pf) + "px rgba(255,226,160," + f3(0.26 + 0.6 * pf) + "))" +
+            (pf > 0.005 ? " brightness(" + f3(1 + 0.75 * pf) + ")" : ""));
+          S(calGlow, "opacity", f3(0.3 + 0.7 * pf));
+          var rp = seg(t, LAND, 0.5);
+          S(calRip, "opacity", f3(rp > 0 && rp < 1 ? 0.9 * (1 - E.p2o(rp)) : 0));
+          S(calRip, "transform", "scale(" + f3(1 + 0.2 * E.p3o(rp)) + ")");
+          // the light sweep across DEC 31 (3.06-3.56)
+          var sw = seg(t, 3.04, 0.30), sd = seg(t, 3.02, 0.26);
+          S(uDay, "backgroundPosition", (sw > 0 && sw < 1 ? f2(lerp(-260, 600, E.p2io(sw))) + "px 0px" : "-9999px 0px") + ", 0px 0px");
+          S(uDec, "backgroundPosition", (sd > 0 && sd < 1 ? f2(lerp(-260, 600, E.p2io(sd))) + "px 0px" : "-9999px 0px") + ", 0px 0px");
+          // a sheen across the band at the start
+          var bs = seg(t, 0.12, 0.7);
+          S(bandSheen, "transform", "translateX(" + f2(lerp(-220, 640, E.p2io(bs))) + "px) skewX(-18deg)");
+        }
+
+        // ------------------------------------------------------------------ the clock (3.40-4.8), midnight on the drop
+        function handAngles(t) {
+          var u = seg(t, 3.40, 0.20), sp = E.p2io(u);
+          var s = 300 * sp, m = 354 * sp, h = 359.5 * sp;
+          if (t >= SIL) {
+            var k = t - SIL, b = 5 * Math.exp(-k / 0.05) * Math.cos(2 * Math.PI * k / 0.12);
+            s = 300 + b; m = 354 + 0.4 * b; h = 359.5;
+          }
+          // the ticks: one in-between frame, then the hand lands on the beat with a bounce
+          function tick(t, T, from, to) {
+            if (t < T - 0.034) return null;
+            if (t < T) return lerp(from, to, 0.55);
+            var k = t - T; return to + 0.16 * (to - from) * Math.exp(-k / 0.05) * Math.cos(2 * Math.PI * k / 0.12);
+          }
+          var a2 = tick(t, TICK2, 300, 330); if (a2 !== null) s = a2;
+          var a3 = tick(t, DROP, 330, 360); if (a3 !== null) { s = a3; m = tick(t, DROP, 354, 360); h = 360; }
+          return { s: s, m: m, h: h };
+        }
+        function renderClock(t) {
+          if (t < 3.33) { S(clock, "visibility", "hidden"); return; }
+          S(clock, "visibility", "visible");
+          var ce = seg(t, 3.34, 0.42);
+          var sE = lerp(0.86, 1, E.p3o(ce));
+          var push = 1 + 0.05 * E.sio(seg(t, SIL, DROP - SIL));
+          push = lerp(push, 1, E.p3o(seg(t, DROP, 0.35)));
+          var dp = t >= DROP ? 0.08 * Math.exp(-(t - DROP) / 0.16) * Math.cos(2 * Math.PI * (t - DROP) / 0.55) : 0;
+          var cp = t >= CLAP ? 0.025 * Math.exp(-(t - CLAP) / 0.12) : 0;
+          S(clock, "transform", "scale(" + (sE * push * (1 + dp + cp)).toFixed(5) + ")");
+          var co = E.p2o(seg(t, 3.34, 0.22));
+          S(clock, "opacity", f3(co));
+          // the ring draws itself on as the clock emerges
+          whyRing.setGauge("ring", E.p3io(seg(t, 3.34, 0.40)));
+          var tk = 0.5 * flash(t, SIL, 0.02, 0.18) + 0.5 * flash(t, TICK2, 0.02, 0.18);
+          var dg = flash(t, DROP, 0.02, 0.35), cg = flash(t, CLAP, 0.02, 0.2);
+          ringGlow.setAttribute("opacity", f3(Math.min(1, 0.5 + 0.35 * tk + 0.5 * dg + 0.25 * cg)));
+          ringThinGlow.setAttribute("opacity", f3(Math.min(1, 0.7 + 0.3 * dg)));
+          // face disc
+          A(faceDisc, "opacity", f3(E.p2o(seg(t, 3.34, 0.25))));
+          A(faceHair, "opacity", f3(E.p2o(seg(t, 3.50, 0.3)) * (1 - seg(t, DROP, 0.2))));
+          // ticks: in clockwise (3.44-3.90), blasted outward on the drop
+          var bl = seg(t, DROP, 0.45), bo = 1 - E.p2i(seg(t, DROP + 0.04, 0.32));
+          for (var i = 0; i < TICKS.length; i++) {
+            var tk2 = TICKS[i], ti = E.p3o(seg(t, 3.38 + (i / 60) * 0.32, 0.14));
+            var rr = 26 * (1 - ti) + (150 + 170 * tk2.h) * E.p3o(bl);
+            A(tk2.el, "transform", "translate(0 " + f2(-rr) + ")");
+            A(tk2.el, "opacity", f3(ti * bo));
+          }
+          // hands
+          var H = handAngles(t), hin = E.p2o(seg(t, 3.40, 0.1));
+          var ho = 1 - E.p2i(seg(t, DROP + 0.07, 0.13)), hk = 1 - 0.55 * E.p2i(seg(t, DROP + 0.05, 0.15));
+          var sc = "translate(540 880) scale(" + f3(hk) + ") translate(-540 -880)";
+          A(hH, "transform", "rotate(" + f3(H.h) + " 540 880) " + sc);
+          A(hM, "transform", "rotate(" + f3(H.m) + " 540 880) " + sc);
+          A(hS, "transform", "rotate(" + f3(H.s) + " 540 880) " + sc);
+          var hf = flash(t, DROP, 0.02, 0.1);
+          S($("hands"), "opacity", f3(hin * ho));
+          S($("hands"), "filter", "drop-shadow(0 6px 8px rgba(0,0,0,0.55))" + (hf > 0.01 ? " brightness(" + f3(1 + 1.2 * hf) + ") drop-shadow(0 0 " + f2(18 * hf) + "px rgba(255,236,190,0.9))" : ""));
+          // 11:59 PM: rises in, blown out on the drop
+          var ru = seg(t, 3.52, 0.3), rq = seg(t, DROP, 0.12);
+          S(read, "transform", "translateY(" + f2(110 * (1 - E.p4o(ru))) + "%) scale(" + f3(1 + 0.3 * E.p2o(rq)) + ")");
+          S(read, "opacity", f3(1 - rq));
+          S(read, "filter", blurF(7 * (1 - E.p3o(ru)) + 10 * rq, "drop-shadow(0 3px 0 rgba(50,32,6,0.45)) drop-shadow(0 0 22px rgba(232,196,120,0.3))"));
+          S(read, "visibility", t < 3.52 || rq >= 1 ? "hidden" : "visible");
+        }
+
+        // ------------------------------------------------------------------ the drop: burst, shockwave, sparks, 5 MOVES, the clap
+        function renderDrop(t) {
+          var a = t - DROP, wo = 1 - E.p2o(seg(t, W0, 0.14));
+          if (a < 0) {
+            vis(rays, 0); vis(burst, 0); vis(plate, 0); vis(flare, 0); vis(glint, 0);
+            A(shA, "opacity", 0); A(shA2, "opacity", 0); A(shB, "opacity", 0);
+            S(title, "visibility", "hidden"); S(tag, "visibility", "hidden"); S(tagRule, "transform", "scaleX(0)");
+            drawSparks(t); return;
+          }
+          // burst
+          var bu = seg(t, DROP, 0.5);
+          var bo = a < 0.03 ? E.p2o(a / 0.03) : lerp(1, 0.3, E.p2o(seg(t, DROP + 0.05, 0.95)));
+          bo += 0.16 * flash(t, CLAP - 0.01, 0.05, 0.3);
+          vis(burst, bo * wo);
+          S(burst, "transform", "scale(" + f3(lerp(0.45, 1.12, E.eo(bu))) + ")");
+          // rays, turning
+          var ro = a < 0.05 ? E.p2o(a / 0.05) : lerp(1, 0.42, E.p2o(seg(t, DROP + 0.08, 0.9)));
+          ro += 0.22 * flash(t, CLAP - 0.01, 0.05, 0.3);
+          vis(rays, ro * wo);
+          S(rays, "transform", "rotate(" + f3(22 * seg(t, DROP, 1.2)) + "deg)");
+          // anamorphic streak and the 12 o'clock glint
+          var fl = seg(t, DROP, 0.5);
+          vis(flare, fl < 1 ? 1 - E.p2o(fl) : 0); S(flare, "transform", "scaleX(" + f3(lerp(0.25, 1.25, E.p2o(fl))) + ")");
+          var gl = seg(t, DROP - 0.01, 0.45);
+          vis(glint, gl < 1 ? (gl < 0.2 ? E.p2o(gl / 0.2) : 1 - E.p2i((gl - 0.2) / 0.8)) : 0);
+          S(glint, "transform", "scale(" + f3(lerp(0.2, 1.4, E.p3o(gl))) + ") rotate(" + f3(lerp(-20, 60, gl)) + "deg)");
+          // a dark plate so the gold reads over the light
+          vis(plate, E.p2o(seg(t, DROP + 0.02, 0.2)) * wo);
+          // shockwaves from the clock's centre
+          var s1 = seg(t, DROP, 0.78), s2 = seg(t, DROP, 0.7), s3 = seg(t, DROP + 0.07, 0.6);
+          A(shA, "r", f2(lerp(300, 1250, E.eo(s1)))); A(shA, "stroke-width", f2(lerp(10, 1, s1))); A(shA, "opacity", f3(s1 < 1 ? 0.95 * (1 - s1) : 0));
+          A(shA2, "r", f2(lerp(300, 1150, E.eo(s2)))); A(shA2, "opacity", f3(s2 < 1 ? 0.75 * (1 - s2) : 0));
+          A(shB, "r", f2(lerp(300, 820, E.eo(s3)))); A(shB, "stroke-width", f2(lerp(6, 1, s3))); A(shB, "opacity", f3(s3 > 0 && s3 < 1 ? 0.85 * (1 - s3) : 0));
+          drawSparks(t);
+          // 5 MOVES slams in
+          S(title, "visibility", "visible");
+          var u5 = seg(t, DROP, 0.28), um = seg(t, DROP + 0.05, 0.28);
+          var cl5 = t >= CLAP ? 0.04 * Math.exp(-(t - CLAP) / 0.1) : 0;
+          S(t5, "transform", "scale(" + f3(lerp(2.2, 1, E.bo(u5, 1.5)) * (1 + cl5)) + ")");
+          S(t5, "opacity", f3(E.p2o(seg(t, DROP, 0.04))));
+          var f5 = flash(t, DROP, 0.02, 0.2);
+          S(t5, "filter", (u5 < 1 ? "blur(" + f2(16 * (1 - E.p3o(u5))) + "px) " : "") + "drop-shadow(0 4px 0 rgba(50,32,6,0.5)) drop-shadow(0 0 " + f2(26 + 30 * f5) + "px rgba(255,226,160," + f3(0.3 + 0.55 * f5) + "))" +
+            (f5 > 0.005 ? " brightness(" + f3(1 + 0.9 * f5) + ")" : ""));
+          var sh5 = seg(t, 5.02, 0.4);
+          S(t5, "backgroundPosition", (sh5 > 0 && sh5 < 1 ? f2(lerp(360, 760, E.p2io(sh5))) + "px 0px" : "-9999px 0px") + ", 0px 0px");
+          S(tMoves, "transform", "scale(" + f3(lerp(1.7, 1, E.bo(um, 1.4)) * (1 + 0.8 * cl5)) + ")");
+          S(tMoves, "opacity", f3(E.p2o(seg(t, DROP + 0.05, 0.05))));
+          S(tMoves, "filter", (um < 1 ? "blur(" + f2(12 * (1 - E.p3o(um))) + "px) " : "") + "drop-shadow(0 4px 18px rgba(2,4,10,0.65))");
+          // TO MAKE BEFORE MIDNIGHT lands on the clap
+          var ut = seg(t, 5.24, 0.16);
+          S(tag, "visibility", t >= 5.24 ? "visible" : "hidden");
+          S(tag, "transform", "translateY(" + f2(112 * (1 - E.p3o(ut))) + "%)");
+          S(tag, "filter", blurF(6 * (1 - E.p3o(ut)), "drop-shadow(0 2px 0 rgba(50,32,6,0.45)) drop-shadow(0 0 16px rgba(232,196,120,0.3))"));
+          S(tagRule, "transform", "scaleX(" + f3(E.p3o(seg(t, CLAP, 0.3))) + ")");
+        }
+
+        // ------------------------------------------------------------------ the whip out (5.74-5.93): everything up and out, blurred
+        function renderWorld(t) {
+          var u = seg(t, W0, W1 - W0), y = -1700 * E.p3i(u);
+          var v = 1700 * 3 * u * u / (W1 - W0) / 30;   // px per frame
+          var b = u > 0 && u < 1 ? Math.min(70, 0.3 * v) : 0;
+          S(world, "transform", "translateY(" + f2(y) + "px)");
+          A(vbWB, "stdDeviation", "0 " + f2(b));
+          S(world, "filter", b > 0.3 ? "url(#vbW)" : "none");
+          S(world, "visibility", u >= 1 ? "hidden" : "visible");
+        }
+
+        function render(t) {
+          renderType(t); renderCal(t); renderClock(t); renderDrop(t); renderWorld(t);
+        }
+
+        var tl = gsap.timeline({ paused: true });
+        usBG.drive(tl, T0, DUR);
+        var P = { t: 0 };
+        tl.to(P, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { render(P.t); } }, 0);
+        render(0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>
