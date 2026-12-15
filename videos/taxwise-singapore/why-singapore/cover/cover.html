@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The reel's cover (1080x1920). Everything that must be read sits in y 330-1380: inside Instagram's 3:4 profile-grid
+         crop (y 240-1680) and, apart from the top lockup, inside a 1:1 crop (y 420-1500) too. -->
+    <link rel="stylesheet" href="../../design/taxwise.css" />
+    <link rel="stylesheet" href="../../design/why.css" />
+    <script src="../../design/tw-mark.js"></script>
+    <script src="../../design/why-bg.js"></script>
+    <script src="../../design/why-ring.js"></script>
+    <script src="../../slots/hook_behind/assets/skyline.js"></script>
+    <style>
+      html, body { margin: 0; background: #000; }
+      #lock { position: absolute; left: 0; right: 0; top: 318px; display: flex; justify-content: center; align-items: center; gap: 18px; }
+      #lock .m { width: 54px; color: #d4b26a; filter: drop-shadow(0 0 8px rgba(232,196,120,.35)); }
+      #lock .m svg { width: 54px; height: auto; }
+      #lock .t { font-family: var(--tw-sans); font-weight: 700; font-size: 30px; letter-spacing: 0.16em; color: var(--tw-ivory); }
+      #lock .t b { font-weight: 500; color: var(--tw-gold); letter-spacing: 0.30em; font-size: 22px; display: block; margin-top: 4px; }
+      #one { position: absolute; left: 0; right: 0; top: 742px; transform: translateY(-50%); text-align: center; font-family: var(--tw-sans);
+        font-weight: 900; font-size: 250px; letter-spacing: -0.04em; line-height: 1; }
+      #one span { font-size: 0.55em; vertical-align: 0.62em; letter-spacing: 0; margin-right: 0.04em; }
+      #rays { position: absolute; left: 540px; top: 742px; width: 1px; height: 1px; }
+      #why { position: absolute; left: 0; right: 0; top: 1040px; text-align: center; font-family: var(--tw-sans); font-weight: 900;
+        font-size: 128px; line-height: 0.9; letter-spacing: 0.02em; color: var(--tw-ivory); }
+      #sg { position: absolute; left: 0; right: 0; top: 1160px; text-align: center; font-family: var(--tw-sans); font-weight: 900;
+        font-size: 136px; line-height: 1; letter-spacing: 0.0em; }
+      #chip { position: absolute; left: 50%; top: 1326px; transform: translateX(-50%); padding: 14px 34px; border-radius: 999px;
+        border: 2px solid rgba(232,196,120,.75); background: rgba(11,23,52,.55); font-family: var(--tw-sans); font-weight: 800;
+        font-size: 34px; letter-spacing: 0.14em; color: var(--tw-gold-hi); white-space: nowrap;
+        box-shadow: 0 0 30px rgba(232,196,120,.25), inset 0 0 18px rgba(232,196,120,.12); }
+      #sky { position: absolute; left: 84px; top: 1668px; width: 1px; height: 1px; transform: scale(0.9); transform-origin: 0 0; opacity: 0.55; }
+      #sky svg { position: absolute; left: -24px; top: -328px; overflow: visible; }
+      #sky .sg-fill { fill: rgba(4, 9, 22, 0.62); }
+      #sky .sg-strokes { filter: drop-shadow(0 0 3px rgba(232, 196, 120, 0.55)) drop-shadow(0 0 11px rgba(232, 196, 120, 0.22)); }
+      #disc { position: absolute; left: 310px; top: 512px; width: 460px; height: 460px; border-radius: 50%;
+        background: radial-gradient(circle at 50% 40%, rgba(58,79,214,.28) 0%, rgba(11,23,52,.55) 55%, rgba(5,10,23,.0) 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="stage" class="why-stage">
+      <svg id="rays" width="1" height="1" style="overflow:visible"></svg>
+      <div id="disc"></div>
+      <div id="ringwrap" class="why-layer"></div>
+      <div id="one" class="why-gold"><span>#</span>1</div>
+      <div id="lock"><div class="m" id="mk"></div><div class="t">TAXWISE<b>CONSULTANTS</b></div></div>
+      <div id="why">WHY</div>
+      <div id="sg" class="why-gold">SINGAPORE?</div>
+      <div id="chip">5 REASONS · 2026</div>
+      <div id="sky"></div>
+    </div>
+    <script>
+      whyBG.mount(document.getElementById("stage"));
+      whyBG.draw(6.2);
+      // the ring, smaller here: re-centre the stage-size SVG on the #1 by scaling about its centre
+      var rw = document.getElementById("ringwrap");
+      rw.innerHTML = whyRing.markup({ id: "cr" });
+      var svg = rw.querySelector("svg");
+      svg.style.transformOrigin = "540px 880px";
+      svg.style.transform = "translate(0px, -138px) scale(0.78)";
+      document.getElementById("cr-track").setAttribute("opacity", "1");
+      whyRing.setGauge("cr", 1);
+      // soft rays behind the #1
+      var rays = document.getElementById("rays"), s = "";
+      for (var i = 0; i < 28; i++) {
+        var a = i / 28 * Math.PI * 2, a2 = a + 0.045, R = 640;
+        s += '<path d="M0,0 L' + (Math.cos(a) * R).toFixed(1) + ',' + (Math.sin(a) * R).toFixed(1) + ' L' + (Math.cos(a2) * R).toFixed(1) + ',' +
+          (Math.sin(a2) * R).toFixed(1) + ' Z" fill="rgba(243,226,174,' + (i % 2 ? 0.035 : 0.06) + ')"/>';
+      }
+      rays.innerHTML = s;
+      document.getElementById("mk").innerHTML = twMarkSVG({ fill: "currentColor" });
+      var sky = document.getElementById("sky");
+      sky.innerHTML = sgSkylineSVG({ id: "cv", strokeWidth: 2.4 });
+      sky.querySelectorAll(".sg-s").forEach(function (p) { p.style.stroke = "#e8cb86"; });
+    </script>
+  </body>
+</html>

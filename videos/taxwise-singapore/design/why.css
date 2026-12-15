@@ -1,0 +1,25 @@
+/* "Why Singapore" reel: the shared layout and type for every scene (load after taxwise.css).
+ * Layout (1080x1920, Instagram-safe): everything that must be read sits in y 300-1430 and x 70-1010.
+ *   kicker   y 330-380    "01  LOW TAX"            (reasons 1-5 only)
+ *   head     y 410-560    one or two lines           Montserrat 800, ivory, 68-76 px
+ *   ring     centre (540, 880), r 300                the number lives inside it
+ *   label    y 1215-1330  one or two lines           Montserrat 700, gold, 40-44 px, tracked
+ *   foot     y 1370-1430  sources, footnotes         Montserrat 500, 22-24 px, ivory-faint
+ * The compositor adds a progress bar at y 286 (reasons 1-5), grain, vignette and hits; don't draw your own. */
+.why-stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050a17; }
+.why-layer { position: absolute; inset: 0; }
+.why-kicker { position: absolute; left: 0; right: 0; top: 330px; display: flex; justify-content: center; align-items: baseline; gap: 22px; }
+.why-kicker .n { font-family: var(--tw-sans); font-weight: 800; font-size: 44px; letter-spacing: 0.02em; }
+.why-kicker .w { font-family: var(--tw-sans); font-weight: 600; font-size: 30px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--tw-ivory-dim); }
+.why-head { position: absolute; left: 70px; right: 70px; top: 410px; text-align: center; font-family: var(--tw-sans); font-weight: 800;
+  font-size: 72px; line-height: 1.02; letter-spacing: -0.01em; color: var(--tw-ivory); text-transform: uppercase; }
+.why-num { position: absolute; left: 0; right: 0; top: 880px; transform: translateY(-50%); text-align: center; font-family: var(--tw-sans);
+  font-weight: 900; font-size: 230px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.why-label { position: absolute; left: 70px; right: 70px; top: 1215px; text-align: center; font-family: var(--tw-sans); font-weight: 700;
+  font-size: 42px; line-height: 1.15; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tw-gold); }
+.why-foot { position: absolute; left: 90px; right: 90px; top: 1370px; text-align: center; font-family: var(--tw-sans); font-weight: 500;
+  font-size: 23px; line-height: 1.35; color: var(--tw-ivory-faint); }
+/* gold metal for big numbers and slams (same recipe as .tw-gold-text, a touch more contrast for the reel) */
+.why-gold { background: linear-gradient(180deg, #fff6d8 0%, #f0d58f 34%, #cfa75a 60%, #a57f3a 100%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; filter: drop-shadow(0 3px 0 rgba(50, 32, 6, 0.45)) drop-shadow(0 0 26px rgba(232, 196, 120, 0.30)); }
+.why-ivory { color: var(--tw-ivory); }
