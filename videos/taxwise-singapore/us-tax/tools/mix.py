@@ -42,6 +42,14 @@ def load(name):
         y = hi + body; y /= np.abs(y).max() + 1e-9
         _cache[name] = (np.stack([y, np.roll(y, 29)], 1), 0.02)
         return _cache[name]
+    if name == "@coin":                                # a coin landing on a stack: a short metallic clink
+        t = np.arange(int(0.18 * SR)) / SR
+        parts = [(3150, 1.0, 0.035), (4730, 0.6, 0.025), (6310, 0.45, 0.018), (8200, 0.25, 0.012)]
+        y = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in parts)
+        y += np.random.default_rng(9).standard_normal(len(t)) * np.exp(-t / 0.002) * 0.3
+        y /= np.abs(y).max() + 1e-9
+        _cache[name] = (np.stack([y, np.roll(y, 17)], 1), 0.001)
+        return _cache[name]
     if name == "@tick":                                # a mechanical clock tick: a click plus a short ring at ~2.6 kHz
         t = np.arange(int(0.08 * SR)) / SR
         click = np.random.default_rng(5).standard_normal(len(t)) * np.exp(-t / 0.0015)
@@ -135,7 +143,62 @@ def hook_cues():
 
 
 def moves_cues():
-    pass                                                   # filled from the moves builder's cue list
+    # ---- us_moves (builder F's cue list): five moves of 3.6 s on the beat
+    cue(6.02, "woosh-5", -12, hp=250)                      # whip in from below (continuing the opener's whip)
+    for S in (9.6, 13.2, 16.8, 20.4):
+        cue(S - 0.02, "fast-swoosh", -10, hp=180)          # whip out / whip in, light-streak flash on the cut
+    for S in (9.6, 13.2, 16.8, 20.4):
+        cue(S, "@tick", -12)                               # the kicker clock's minute hand snaps a notch
+    # move 1: MAX YOUR 401(k), $24,500
+    cue(6.06, "counter", -13, len=0.55)                    # odometer roll
+    for k in range(6):
+        cue(6.16 + 0.08 * k, "@coin", -16, pitch=k * 0.8)  # coins stacking
+    cue(6.60, "click", -8)                                 # $24,500 lands (sparks, flare)
+    cue(6.60, "shine", -13)
+    cue(7.20, "woosh-5", -16, hp=300)                      # label
+    cue(7.80, "@coin", -12, pitch=3)                       # the 13th coin lands with a glint
+    cue(7.82, "sparkle", -15)
+    cue(8.40, "sparkle", -18)
+    cue(9.20, "shine", -14)                                # sweep across the number
+    # move 2: HARVEST YOUR LOSSES, $3,000
+    cue(9.70, "beat-slowing", -17, hp=200, len=0.5)        # the falling chart line draws
+    cue(10.20, "impact-bass-2", -10, hp=70)                # $3,000 drops in and lands (squash, dust)
+    cue(10.20, "click", -10)
+    cue(10.46, "pop", -17, pitch=-3)                       # its bounce
+    cue(10.80, "woosh-5", -16, hp=300)                     # label
+    cue(11.40, "woosh-5", -13, hp=300, pitch=5)            # the line turns up, rising
+    cue(11.70, "ping", -12)                                # the arrowhead pops
+    cue(12.00, "sparkle", -17)
+    cue(12.80, "shine", -14)
+    # move 3: GIVE BEFORE DEC 31, $1,000
+    cue(13.77, "pop", -13, pitch=4)                        # the heart pops
+    cue(13.80, "sword-impact", -8, hp=140)                 # $1,000 slams (shockwave, sparks, shake)
+    cue(13.80, "impact-bass-1", -11, hp=80)
+    cue(14.40, "woosh-5", -16, hp=300)                     # label
+    cue(15.00, "@thump", -12)                              # the heart beats: lub...
+    cue(15.20, "@thump", -14)                              # ...dub
+    cue(15.60, "sparkle", -17)
+    cue(16.40, "shine", -14)
+    # move 4: PAY YOUR Q4 ESTIMATE, JAN 15
+    cue(16.86, "pop", -14)                                 # calendar icon
+    cue(17.20, "woosh-3", -13, hp=250)                     # JAN 15 flips in, hinged at the top
+    cue(17.40, "click", -8)                                # ...and slams flat
+    cue(18.00, "woosh-5", -16, hp=300)                     # label
+    cue(18.42, "@tear7", -12)                              # the calendar page flips away
+    cue(18.60, "ping", -12)                                # 15 pops with a glow
+    cue(19.20, "sparkle", -16)
+    cue(20.00, "shine", -14)
+    # move 5: ACCOUNTS OUTSIDE THE US?, $10,000
+    cue(20.60, "slow-woosh", -15, hp=250)                  # the globe spins in
+    cue(20.44, "counter", -13, len=0.56)                   # roll; wheels land 20.76-21.00
+    cue(21.00, "click", -8)                                # $10,000 lands, rim flash
+    cue(21.00, "shine", -13)
+    cue(21.60, "woosh-5", -16, hp=300)                     # label
+    cue(22.05, "woosh-3", -15, hp=300)                     # the globe slides left
+    cue(22.20, "pop", -13)                                 # the bank pops
+    cue(22.80, "sparkle", -17)
+    cue(23.60, "shine", -14)
+    cue(23.79, "fast-swoosh", -9, hp=180)                  # final whip out, into the breakdown
 
 
 def brand_cues():
