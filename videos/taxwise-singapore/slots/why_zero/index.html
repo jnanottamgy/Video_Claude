@@ -53,11 +53,11 @@
       var hA = BK.pieces($("headA")), hB = BK.pieces($("headB")), lA = BK.pieces($("labA")), lB = BK.pieces($("labB"));
 
       // the flip: 2.062 -> 2.50, rotateX through 360 with a wind-up and an overshoot (back in-out)
-      var FL0 = BT.d2, FLD = 0.44;
+      var FL0 = BT.d2 - 0.03, FLD = 0.40;   // the wind-up starts a frame before the downbeat; the 180-degree smear lands ~0.15 s after it
       function flipDeg(t) { var x = seg(t, FL0, FLD); return 360 * E.bio(x, 0.9); }
       // camera: an orbit tilt that builds toward the flip, swings through it, then settles (and the push into the handoff)
-      var RY = [[0.40, 0], [2.0, -11, "sio"], [FL0, -11], [FL0 + 0.48, 6, "p3io"], [3.45, 0, "sio"]];
-      var RX = [[0.40, 0], [2.0, 4.5, "sio"], [FL0, 4.5], [FL0 + 0.22, -4, "p2io"], [FL0 + 0.6, 1.5, "p2io"], [3.45, 0, "sio"]];
+      var RY = [[0.36, 0], [2.0, -14, "sio"], [FL0, -14], [FL0 + 0.48, 7, "p3io"], [3.45, 0, "sio"]];
+      var RX = [[0.36, 0], [2.0, 5.5, "sio"], [FL0, 5.5], [FL0 + 0.22, -4.5, "p2io"], [FL0 + 0.6, 1.5, "p2io"], [3.45, 0, "sio"]];
       var DEP = [[0.40, 0], [2.0, 1, "sio"], [FL0 + 0.5, 1], [3.45, 0, "sio"]];
 
       function render(t) {
@@ -70,7 +70,7 @@
         var cam = { s: kickS * BK.fillCam(t - LAST), rx: BK.track(RX, t), ry: BK.track(RY, t), depth: BK.track(DEP, t) };
         var tf = BK.camTf(cam);
         for (var i = 0; i < CAM.length; i++) BK.S(CAM[i], "transform", tf);
-        BK.S(NUMLAYER, "transform", BK.camTf(cam, 90));   // the number floats 90 px in front of the ring
+        BK.S(NUMLAYER, "transform", BK.camTf(cam, 110));   // the number floats 110 px in front of the ring
 
         // ---- ring: track on; the gauge starts to fill at 3.60 (shared with why_start) ----
         BK.A(trackEl, "opacity", "1.000");
@@ -92,6 +92,7 @@
 
         // ---- the number: slam, flip, sweep, clear ----
         var sl = BK.slamState(u), th = flipDeg(t), th2 = flipDeg(t - 1 / 60);
+        var breath = 0.35 * BK.flash(t, 0.52, 0.06, 0.22) + 0.35 * BK.flash(t, 1.548, 0.06, 0.22);   // off-beat breaths of light
         var xf = seg(t, FL0, FLD), cl = seg(t, 3.62, 0.22);
         if (sl) {
           var landed = k >= 0, fl = BK.flash(t, FL0 + FLD - 0.05, 0.03, 0.18);
@@ -101,24 +102,24 @@
           slam.update({
             o: sl.o * (1 - E.p2i(seg(t, 3.70, 0.14))), s: sl.s * (1 + 0.08 * Math.sin(Math.PI * xf)) * (1 + 0.03 * fl),
             rx: Math.abs(deg % 360) > 1e-3 ? deg : 0, persp: 1000, blur: sl.blur, vblur: vb,
-            glow: landed ? 0.8 * Math.exp(-k / 0.16) + 0.6 * fl : 0, bright: landed ? 0.25 * Math.exp(-k / 0.1) : 0,
+            glow: landed ? 0.8 * Math.exp(-k / 0.16) + 0.6 * fl + 0.7 * breath : 0, bright: landed ? 0.25 * Math.exp(-k / 0.1) : 0,
             sheen: sh > 0 && sh < 1 ? E.p2io(sh) : -1,
             cells: { one: { pos: 0 }, pct: {} }
           });
-          BK.A(fx.back, "opacity", BK.f3(landed ? (0.55 + 0.45 * Math.exp(-k / 0.2)) * (1 - cl) : 0));
+          BK.A(fx.back, "opacity", BK.f3(landed ? Math.min(1, 0.55 + 0.45 * Math.exp(-k / 0.2) + breath) * (1 - cl) : 0));
         } else { slam.update(null); BK.A(fx.back, "opacity", 0); }
 
         // ---- type: kicker + head land with the slam; the head and label swap with the flip ----
         kick.update(t, 0.02, 3.62, true);
         var kh = t - 0.03;
-        if (BK.maskRise($("headA"), hA, t, { tin: 0.03, dur: 0, stag: 0, tout: FL0, odur: 0.18, ostag: 0.03, odir: "up" })) {
+        if (BK.maskRise($("headA"), hA, t, { tin: 0.03, dur: 0, stag: 0, tout: BT.d2, odur: 0.18, ostag: 0.03, odir: "up" })) {
           var xh = seg(kh, 0, 0.22);
           BK.setBlock($("headA"), E.p2o(seg(kh, 0, 0.07)), xh < 1 ? "scale(" + BK.f3(lerp(1.32, 1, E.eo(xh))) + ")" : "none", 14 * (1 - E.eo(xh)));
           BK.S($("headA"), "visibility", "visible");
         }
-        BK.maskRise($("headB"), hB, t, { tin: FL0 + 0.09, dur: 0.40, stag: 0.05, tout: 3.62, odur: 0.2, ostag: 0.03, odir: "up" });
-        BK.maskRise($("labA"), lA, t, { tin: BT.s1 - 0.02, dur: 0.30, stag: 0.06, tout: FL0 + 0.02, odur: 0.18, ostag: 0.04, odir: "up" });
-        BK.maskRise($("labB"), lB, t, { tin: FL0 + 0.20, dur: 0.36, stag: 0.06, tout: 3.64, odur: 0.2, ostag: 0.04, odir: "up" });
+        BK.maskRise($("headB"), hB, t, { tin: BT.d2 + 0.09, dur: 0.40, stag: 0.05, tout: 3.62, odur: 0.2, ostag: 0.03, odir: "up" });
+        BK.maskRise($("labA"), lA, t, { tin: BT.s1 - 0.02, dur: 0.30, stag: 0.06, tout: BT.d2 + 0.02, odur: 0.18, ostag: 0.04, odir: "up" });
+        BK.maskRise($("labB"), lB, t, { tin: BT.d2 + 0.20, dur: 0.36, stag: 0.06, tout: 3.64, odur: 0.2, ostag: 0.04, odir: "up" });
         var fo = E.p2o(seg(t, 2.97, 0.14)) * (1 - seg(t, 3.96, 0.11));
         BK.setBlock($("foot"), fo, "translateY(" + BK.f2(10 * (1 - E.p3o(seg(t, 2.97, 0.3))) - 6 * E.p2i(seg(t, 3.96, 0.11))) + "px)", 0);
       }

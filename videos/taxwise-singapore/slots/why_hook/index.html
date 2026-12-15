@@ -194,7 +194,7 @@
           words.forEach(function (w) {
             if (w.line !== k) return;
             var st = tb - 0.07 + n * 0.022; n++;
-            tl.fromTo(w.el, { yPercent: 104, filter: fil(w, 9) }, { yPercent: 0, filter: fil(w, 0), duration: 0.5, ease: "expo.out" }, st);
+            tl.fromTo(w.el, { yPercent: 140, filter: fil(w, 9) }, { yPercent: 0, filter: fil(w, 0), duration: 0.5, ease: "expo.out" }, st);
           });
           tl.fromTo(lineEls[k], { scale: L[2], transformOrigin: "540px " + capY[k].toFixed(1) + "px" }, { scale: 1, duration: L[3], ease: "power2.out" }, tb);
         });
@@ -320,7 +320,7 @@
         }
         var CHANGES = [];
         for (var f = 92; f <= 107; f++) CHANGES.push(f);          // every frame while the world spins
-        [108, 110, 112, 115, 118, 121].forEach(function (f2) { CHANGES.push(f2); });   // every 2, 3, then 4 frames
+        [108, 110, 112, 115, 118, 122].forEach(function (f2) { CHANGES.push(f2); });   // every 2, then 3, then 4 frames
         var GLY = [];                                               // GLY[k][slot]
         CHANGES.forEach(function (f2, k) {
           var row = [];
@@ -339,11 +339,12 @@
             var sp = slots[s];
             if (k < 0) { sp.textContent = GLY[0][s]; sp.style.transform = "none"; sp.style.filter = "none"; continue; }
             sp.textContent = GLY[k][s];
-            var fast = fr <= 107, tick = CHANGES[k] === fr;
+            var fast = fr <= 107, tick = CHANGES[k] === fr && fr < LASTF;   // the last frame is settled for the cut
             var dy = fast ? 0 : (tick ? -0.11 : 0);
             var sxf = s === 1 ? " scaleX(0.86)" : "";
             sp.style.transform = (dy ? "translateY(" + (dy * 100).toFixed(1) + "%)" : "") + sxf || "none";
             sp.style.filter = fast ? "blur(1.3px)" : (tick ? "blur(1.1px)" : "none");
+            if (fr >= LASTF) sp.style.filter = "none";
           }
         }
         var spx = { t: 0 };

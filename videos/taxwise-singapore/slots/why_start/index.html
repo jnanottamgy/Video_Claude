@@ -88,13 +88,16 @@
         else G = deg / 360;
         BK.A(trackEl, "opacity", BK.f3(1 - E.p2io(seg(t, 3.80, 0.20))));
         whyRing.setGauge("ring", G);
-        var close = BK.flash(t, BT.s1 - 0.012, 0.035, 0.30), tick = BK.flash(t, BT.s2 - 0.01, 0.03, 0.24);
+        var endF = 1 - E.p2i(seg(t, 3.60, 0.25));   // every light envelope is fully out before the handoff frame
+        var close = BK.flash(t, BT.s1 - 0.012, 0.035, 0.30) * endF, tick = BK.flash(t, BT.s2 - 0.01, 0.03, 0.24) * endF;
         var hk;
         if (t < BT.s1) hk = BK.fillHeadK(t);
         else if (t < BT.d2) hk = 0.5 + 1.1 * close;
         else if (t < BT.d2 + 0.2) hk = 1.4 * BK.smooth(G / 0.01);
         else hk = 0;   // during the stopwatch the hand carries the light
-        BK.headAt(fx, G, hk);
+        // 1.528: a comet of light runs once around the closed ring (its glowing head rides on top of the gauge)
+        var cx = seg(t, BT.b3, 0.46), cp = E.p2io(cx), ck = cx > 0 && cx < 1 ? Math.sin(Math.PI * cx) : 0;
+        if (ck > 0.003) BK.headAt(fx, Math.max(0.001, cp), Math.max(hk, 1.25 * ck)); else BK.headAt(fx, G, hk);
 
         // the circle closes: the whole ring glows once (bloom + hot rim + a halo breathing outward), flare at 12
         BK.A(fx.rimBloom, "opacity", BK.f3(0.9 * close)); BK.A(fx.rimHot, "opacity", BK.f3(0.85 * close));
@@ -105,9 +108,7 @@
         if (close > 0.003) BK.flareAt(fx, 540, 580, close);
         else if (tick > 0.003) BK.flareAt(fx, tp[0], tp[1], tick);
         else BK.flareAt(fx, 0, 0, 0);
-        // 1.528: a comet of light runs once around the closed ring
-        var cx = seg(t, BT.b3, 0.46);
-        BK.cometAt(fx, E.p2io(cx), cx > 0 && cx < 1 ? 0.9 * Math.sin(Math.PI * cx) : 0, -9, 0.03);
+        BK.cometAt(fx, cp, ck, -9, 0.03);
 
         // ---- the stopwatch: crown, ticks, hand ----
         var cIn = seg(t, BT.d2 + 0.02, 0.26), cOut = seg(t, 3.62, 0.22);
@@ -126,7 +127,7 @@
         // 100%: a digital count tied to the gauge; the hundreds digit pops in on the snare
         var ap = seg(t, 0.05, 0.17), ex = seg(t, BT.d2, 0.11);
         var n = Math.min(100, Math.round(BK.fillG(t) * 100));
-        var w100 = E.p3o(seg(t, T100, 0.16));
+        var w100 = E.bo(seg(t, T100, 0.14), 2.2);   // the hundreds "1" pops in with an overshoot on the snare
         var sh1 = seg(t, BT.s1 + 0.01, 0.45);
         n100.update(t >= BT.d2 + 0.12 ? null : {
           o: E.p2o(ap) * (1 - E.p2i(ex)), s: 0.94 * lerp(0.9, 1, E.p3o(ap)) * (1 + punch(t, BT.s1)) * lerp(1, 0.7, E.p2i(ex)),
@@ -155,8 +156,8 @@
           BK.setBlock($("headA"), 1 - E.p2i(xa), xa > 0 ? "translateX(" + BK.f2(-90 * E.p2i(xa)) + "px)" : "none", 10 * E.p2i(xa));
           BK.S($("headA"), "visibility", "visible");
         } else BK.S($("headA"), "visibility", "hidden");
-        var xb = seg(t, 2.16, 0.30), qb = seg(t, 3.62, 0.24);
-        BK.setBlock($("headB"), t < 2.16 ? 0 : E.p2o(xb) * (1 - E.p2i(qb)),
+        var xb = seg(t, 2.19, 0.30), qb = seg(t, 3.62, 0.24);
+        BK.setBlock($("headB"), t < 2.19 ? 0 : E.p2o(xb) * (1 - E.p2i(qb)),
           "translateX(" + BK.f2(90 * (1 - E.p3o(xb))) + "px) scale(" + BK.f3(1 - 0.04 * E.p2i(qb)) + ")", 10 * (1 - E.p3o(xb)) + 10 * E.p2i(qb));
         var xl = seg(t, 2.10, 0.16);
         if (BK.maskRise($("labA"), lA, t, { tin: BT.s1, dur: 0.34, stag: 0.07 }) && xl < 1) {
