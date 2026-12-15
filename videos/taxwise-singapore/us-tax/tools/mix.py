@@ -29,6 +29,33 @@ def load(name):
     """(stereo array, hit seconds): library effects by id (hit = manifest hit_s), media-use ones by file (hit = peak)."""
     if name in _cache:
         return _cache[name]
+    if name.startswith("@tear"):                       # a calendar page ripping off (fibre crackle over torn noise)
+        seed = int(name[5:] or 0)
+        rng = np.random.default_rng(seed)
+        dur = 0.22; n = int(dur * SR); t = np.arange(n) / SR
+        env = np.clip(t / 0.012, 0, 1) * np.exp(-np.clip(t - 0.03, 0, None) / 0.06)
+        noise = rng.standard_normal(n)
+        crack = (rng.random(n) < 0.05 * env) * (0.4 + rng.random(n)) * 6
+        crack = np.convolve(crack, np.exp(-np.arange(40) / 6), "same")
+        hi = sosfilt(butter(2, [1500, 10000], "bandpass", fs=SR, output="sos"), noise * crack + noise * env * 0.35)
+        body = sosfilt(butter(2, [300, 1600], "bandpass", fs=SR, output="sos"), rng.standard_normal(n)) * env * 0.7
+        y = hi + body; y /= np.abs(y).max() + 1e-9
+        _cache[name] = (np.stack([y, np.roll(y, 29)], 1), 0.02)
+        return _cache[name]
+    if name == "@tick":                                # a mechanical clock tick: a click plus a short ring at ~2.6 kHz
+        t = np.arange(int(0.08 * SR)) / SR
+        click = np.random.default_rng(5).standard_normal(len(t)) * np.exp(-t / 0.0015)
+        ring = np.sin(2 * np.pi * 2600 * t) * np.exp(-t / 0.012) * 0.6 + np.sin(2 * np.pi * 4100 * t) * np.exp(-t / 0.006) * 0.3
+        y = sosfilt(butter(2, 900, "high", fs=SR, output="sos"), click * 0.8 + ring); y /= np.abs(y).max() + 1e-9
+        _cache[name] = (np.stack([y, y], 1), 0.001)
+        return _cache[name]
+    if name == "@bell":                                # a low bell strike for midnight (inharmonic partials, long decay)
+        t = np.arange(int(3.2 * SR)) / SR; f0 = 130.8
+        parts = [(0.5, 1.0, 2.6), (1.0, 1.0, 2.0), (1.19, 0.55, 1.5), (1.5, 0.45, 1.2), (2.0, 0.5, 1.0), (2.51, 0.3, 0.7), (3.0, 0.22, 0.5), (4.07, 0.15, 0.3)]
+        y = sum(a * np.sin(2 * np.pi * f0 * r * t) * np.exp(-t / d) for r, a, d in parts) * (1 - np.exp(-t / 0.002))
+        y /= np.abs(y).max() + 1e-9
+        _cache[name] = (np.stack([y, np.roll(y, 53)], 1), 0.004)
+        return _cache[name]
     if name == "@thump":                               # a heartbeat beat: a 62->44 Hz sine body plus a soft click
         t = np.arange(int(0.32 * SR)) / SR
         f = 44 + 18 * np.exp(-t / 0.05)
@@ -80,7 +107,31 @@ def build_cues():
 
 
 def hook_cues():
-    pass                                                   # filled from the hook builder's cue list
+    # ---- us_open (builder E's cue list): the breakdown, the silence, midnight on the drop
+    cue(0.02, "woosh-5", -12, hp=250)                      # MOST TAX-SAVING already rising
+    cue(0.45, "shine", -17)                                # sweep across DECEMBER 2026
+    cue(0.58, "woosh-5", -13, hp=250)                      # MOVES EXPIRE ON lands
+    cue(0.95, "shine", -17)                                # sweep across EXPIRE ON
+    tears = [0.0, 0.6, 1.2, 1.467, 1.667, 1.833, 1.967, 2.1, 2.2, 2.3, 2.4, 2.467, 2.533, 2.6, 2.667, 2.733, 2.8, 2.867, 2.9]
+    for k, t in enumerate(tears):
+        cue(t, "@tear%d" % k, -9 - (3 if k < 3 else 0), pitch=(k % 4) * 0.7)   # every page rips off, faster and faster
+    cue(1.22, "click-soft", -16)                           # US TAX YEAR 2026
+    cue(3.000, "impact-bass-2", -8, hp=70)                 # the 31 punch
+    cue(3.000, "sword-slash-3", -12, hp=300)
+    cue(3.17, "shine", -12)                                # sweep across DEC 31
+    cue(3.40, "woosh-3", -11, hp=200)                      # the head whips out, the calendar shrinks back
+    cue(3.45, "bicycle-chain", None, abs=-30, len=0.35)    # the clock's ticks pop on, the hands spin to 11:59
+    cue(3.600, "@tick", None, abs=-21)                     # tick... (the music is silent)
+    cue(4.200, "@tick", None, abs=-21)                     # ...tick
+    cue(3.60, "@thump", None, abs=-25)                     # a heartbeat under the ticks
+    cue(4.20, "@thump", None, abs=-25)
+    cue(4.25, "lowpass-woosh", None, abs=-26, rev=True, end=DROP)   # the suck into midnight
+    cue(DROP, "@bell", -6)                                 # MIDNIGHT: the bell strikes...
+    cue(DROP, "cinematic-electric-hit", -4, hp=60)         # ...with the drop
+    cue(DROP, "sword-impact", -9, hp=120)                  # 5 MOVES slams
+    cue(5.00, "woosh-5", -15, hp=300)                      # TO MAKE BEFORE MIDNIGHT rises
+    cue(5.20, "shine", -13)                                # sweep across the 5
+    cue(5.85, "woosh-2", -10, hp=180)                      # whip out (up)
 
 
 def moves_cues():

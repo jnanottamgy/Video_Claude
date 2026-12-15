@@ -545,9 +545,9 @@
           S(tMoves, "transform", "scale(" + f3(lerp(1.7, 1, E.bo(um, 1.4)) * (1 + 0.8 * cl5)) + ")");
           S(tMoves, "opacity", f3(E.p2o(seg(t, DROP + 0.05, 0.05))));
           S(tMoves, "filter", (um < 1 ? "blur(" + f2(12 * (1 - E.p3o(um))) + "px) " : "") + "drop-shadow(0 4px 18px rgba(2,4,10,0.65))");
-          // TO MAKE BEFORE MIDNIGHT lands on the clap
-          var ut = seg(t, 5.24, 0.16);
-          S(tag, "visibility", t >= 5.24 ? "visible" : "hidden");
+          // TO MAKE BEFORE MIDNIGHT rises with the title (4.92) so it reads for ~0.85 s before the whip; the rule draws on the clap
+          var ut = seg(t, 4.92, 0.18);
+          S(tag, "visibility", t >= 4.92 ? "visible" : "hidden");
           S(tag, "transform", "translateY(" + f2(112 * (1 - E.p3o(ut))) + "%)");
           S(tag, "filter", blurF(6 * (1 - E.p3o(ut)), "drop-shadow(0 2px 0 rgba(50,32,6,0.45)) drop-shadow(0 0 16px rgba(232,196,120,0.3))"));
           S(tagRule, "transform", "scaleX(" + f3(E.p3o(seg(t, CLAP, 0.3))) + ")");
