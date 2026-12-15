@@ -164,7 +164,7 @@
           BK.S($("labA"), "visibility", "visible");
         } else BK.S($("labA"), "visibility", "hidden");
         var xlb = seg(t, 2.22, 0.30), qlb = seg(t, 3.66, 0.24);
-        if (BK.maskRise($("labB"), lB, t, { tin: 2.22, dur: 0 })) {
+        if (BK.maskRise($("labB"), lB, t, { tin: 2.22, dur: 0, stag: 0 })) {
           BK.setBlock($("labB"), E.p2o(xlb) * (1 - E.p2i(qlb)), "translateX(" + BK.f2(80 * (1 - E.p3o(xlb))) + "px) scale(" + BK.f3(1 - 0.04 * E.p2i(qlb)) + ")", 9 * (1 - E.p3o(xlb)) + 9 * E.p2i(qlb));
           if (qlb >= 1) BK.S($("labB"), "visibility", "hidden");
         }

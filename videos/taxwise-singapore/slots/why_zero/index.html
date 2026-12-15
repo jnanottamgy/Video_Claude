@@ -111,7 +111,7 @@
         // ---- type: kicker + head land with the slam; the head and label swap with the flip ----
         kick.update(t, 0.02, 3.62, true);
         var kh = t - 0.03;
-        if (BK.maskRise($("headA"), hA, t, { tin: 0.03, dur: 0, tout: FL0, odur: 0.18, ostag: 0.03, odir: "up" })) {
+        if (BK.maskRise($("headA"), hA, t, { tin: 0.03, dur: 0, stag: 0, tout: FL0, odur: 0.18, ostag: 0.03, odir: "up" })) {
           var xh = seg(kh, 0, 0.22);
           BK.setBlock($("headA"), E.p2o(seg(kh, 0, 0.07)), xh < 1 ? "scale(" + BK.f3(lerp(1.32, 1, E.eo(xh))) + ")" : "none", 14 * (1 - E.eo(xh)));
           BK.S($("headA"), "visibility", "visible");

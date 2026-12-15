@@ -30,6 +30,19 @@
         background: linear-gradient(180deg, #fbefc8 0%, #e8cb86 45%, #c9a35a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
       #hdrt span.sp { width: 0.26em; }
       .runner { position: absolute; left: 0; top: 0; overflow: visible; }
+      /* the hairline of light that runs along a card's top edge as it lands */
+      .card .sweepc { position: absolute; left: 24px; top: -3px; width: 852px; height: 8px; overflow: hidden; }
+      .card .sweepc .sweep { position: absolute; left: 0; top: 2.5px; width: 300px; height: 3px;
+        background: linear-gradient(90deg, rgba(255, 244, 214, 0) 0%, rgba(255, 238, 196, 0.85) 62%, #fffdf6 86%, rgba(255, 244, 214, 0) 100%);
+        box-shadow: 0 0 8px rgba(255, 222, 150, 0.9); }
+      .card .glass .sheen { width: 240px; background: linear-gradient(90deg, rgba(255, 247, 222, 0) 0%, rgba(255, 247, 222, 0.26) 50%, rgba(255, 247, 222, 0) 100%); }
+      /* the empty #1 slot, waiting */
+      #ghost { position: absolute; left: 90px; top: 565px; width: 900px; height: 150px; }
+      #ghost .gframe { position: absolute; left: 0; top: 0; width: 900px; height: 150px; box-sizing: border-box; border-radius: 26px;
+        border: 1.5px solid rgba(212, 178, 106, 0.34); background: linear-gradient(180deg, rgba(20, 32, 70, 0.22), rgba(8, 14, 34, 0.28)); }
+      #ghost .grank { position: absolute; left: 44px; top: 26px; font-family: var(--tw-sans); font-weight: 900; font-size: 96px; line-height: 1;
+        letter-spacing: -0.02em; color: rgba(212, 178, 106, 0.30); }
+      #ghost .gdash { position: absolute; top: 111px; height: 3px; border-radius: 2px; background: rgba(232, 203, 134, 0.55); }
       /* the sun just breaking over the horizon at the centre line (540, 900) */
       #sun { position: absolute; left: 0; top: 700px; width: 1080px; height: 400px; }
       #sun .halo { position: absolute; left: 190px; top: 80px; width: 700px; height: 240px;
@@ -57,21 +70,25 @@
             <div id="q" class="why-layer"></div>
             <div id="hdr"><div id="hdrt"></div></div>
             <div id="c3" class="card" style="top: 945px">
-              <div class="glass"><div class="sheen" data-layout-ignore></div><div class="sweep" data-layout-ignore></div></div>
+              <div class="glass"><div class="sheen" data-layout-ignore></div></div>
+              <div class="sweepc" data-layout-ignore><div class="sweep"></div></div>
               <div class="rank why-gold">#3</div>
               <div class="rule"></div>
               <div class="name">SWITZERLAND</div>
             </div>
             <div id="c2" class="card" style="top: 755px">
-              <div class="glass"><div class="sheen" data-layout-ignore></div><div class="sweep" data-layout-ignore></div></div>
+              <div class="glass"><div class="sheen" data-layout-ignore></div></div>
+              <div class="sweepc" data-layout-ignore><div class="sweep"></div></div>
               <div class="rank why-gold">#2</div>
               <div class="rule"></div>
               <div class="name">HONG KONG</div>
             </div>
           </div>
+          <div id="ghost" data-layout-ignore><div class="gframe"></div><div class="grank">#1</div></div>
           <div id="hero" class="card hero" style="top: 565px">
             <div class="glow"></div>
-            <div class="glass"><div class="sheen" data-layout-ignore></div><div class="sweep" data-layout-ignore></div></div>
+            <div class="glass"><div class="sheen" data-layout-ignore></div></div>
+            <div class="sweepc" data-layout-ignore><div class="sweep"></div></div>
             <svg class="runner" viewBox="0 0 900 150" width="900" height="150" aria-hidden="true">
               <defs><filter id="rgl" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="5" /></filter></defs>
               <rect class="rr" x="0.75" y="0.75" width="898.5" height="148.5" rx="25.25" fill="none" stroke="rgba(255,226,160,0.95)" stroke-width="7"
@@ -231,7 +248,7 @@
           if (name.classList.contains("name")) {
             tl.fromTo(name, { x: 90, opacity: 0, filter: "blur(8px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, tb + 0.03);
           }
-          tl.fromTo(card.querySelector(".sweep"), { x: 900 }, { x: -400, duration: 0.42, ease: "power2.inOut" }, tb + 0.02);
+          tl.fromTo(card.querySelector(".sweep"), { x: 860 }, { x: -320, duration: 0.45, ease: "power2.inOut" }, tb + 0.03);
           tl.fromTo(card.querySelector(".sheen"), { x: 900, skewX: -18 }, { x: -260, duration: 0.6, ease: "power2.out" }, tb + 0.05);
           return card;
         }
@@ -268,18 +285,35 @@
         tl.to(glow, { opacity: 0.95, scale: 1.025, duration: 0.06, ease: "power2.out", immediateRender: false }, SIL + 0.21);
         tl.to(glow, { opacity: 0.62, scale: 1.0, duration: 0.16, ease: "power2.out", immediateRender: false }, SIL + 0.27);
 
+        // ------------------------------------------------------------------ the empty #1 slot waits (2.25-3.06): nine dashes for nine letters
+        var ghostEl = document.getElementById("ghost"), dashes = [];
+        for (var gd = 0; gd < 9; gd++) {
+          var dsh = document.createElement("div"); dsh.className = "gdash";
+          var gw = W.adv[gd] * (CAM.nameF / W.F) * 0.62, gcx = 244 + (W.lefts[gd] + W.adv[gd] / 2) * (CAM.nameF / W.F);
+          dsh.style.left = (gcx - gw / 2).toFixed(2) + "px"; dsh.style.width = gw.toFixed(2) + "px";
+          ghostEl.appendChild(dsh); dashes.push(dsh);
+        }
+        tl.fromTo(ghostEl, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 2.25);
+        tl.fromTo(dashes, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "expo.out", stagger: 0.025 }, 2.28);
+        // a breath on beat 2 of the bar, then the dashes flicker like reels about to spin
+        tl.to(ghostEl, { opacity: 0.55, duration: 0.12, ease: "power2.in", immediateRender: false }, B5 - 0.02);
+        tl.to(ghostEl, { opacity: 1, duration: 0.25, ease: "power2.out", immediateRender: false }, B5 + 0.1);
+        tl.fromTo(dashes, { opacity: 1 }, { opacity: 0.25, duration: 0.06, ease: "none", stagger: { each: 0.03, from: "start" }, yoyo: true, repeat: 1 }, 2.82);
+        tl.to(ghostEl, { opacity: 0, duration: 0.06, ease: "power1.in", immediateRender: false }, B6 - 0.03);
+
         // ------------------------------------------------------------------ the scramble: 9 slots, seeded, slowing in the silence
         var K = CAM.nameF / W.F, slots = [];
         for (var i = 0; i < 9; i++) {
           var sp = document.createElement("span");
           sp.className = "slot gold-metal";
           sp.setAttribute("data-layout-ignore", "");             // a scramble: texture, not reading
-          sp.style.left = (W.lefts[i] * K).toFixed(2) + "px"; sp.style.width = (W.adv[i] * K).toFixed(2) + "px";
+          var cxs = (W.lefts[i] + W.adv[i] / 2) * K, bw = 1.25 * CAM.nameF;     // a wide box centred on the slot
+          sp.style.left = (cxs - bw / 2).toFixed(2) + "px"; sp.style.width = bw.toFixed(2) + "px";
           slotsEl.appendChild(sp); slots.push(sp);
         }
         var LETTERS = "ABCDEFGHKLNOPQRSTUVXYZ";
         function poolFor(s) {                                       // glyphs about as wide as the slot's real letter
-          if (s === 1) return "JLF";
+          if (s === 1) return "JL";                                   // the I slot: the two narrowest, condensed a touch
           var a = W.ADV[W.text[s]], out = "";
           for (var q = 0; q < LETTERS.length; q++) { var c = LETTERS[q]; if (c !== W.text[s] && Math.abs(W.ADV[c] - a) <= 11) out += c; }
           return out;
@@ -307,7 +341,8 @@
             sp.textContent = GLY[k][s];
             var fast = fr <= 107, tick = CHANGES[k] === fr;
             var dy = fast ? 0 : (tick ? -0.11 : 0);
-            sp.style.transform = dy ? "translateY(" + (dy * 100).toFixed(1) + "%)" : "none";
+            var sxf = s === 1 ? " scaleX(0.86)" : "";
+            sp.style.transform = (dy ? "translateY(" + (dy * 100).toFixed(1) + "%)" : "") + sxf || "none";
             sp.style.filter = fast ? "blur(1.3px)" : (tick ? "blur(1.1px)" : "none");
           }
         }

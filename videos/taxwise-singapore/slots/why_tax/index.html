@@ -63,10 +63,10 @@
       var hA = BK.pieces($("headA")), hB = BK.pieces($("headB")), lA = BK.pieces($("labA")), lB = BK.pieces($("labB"));
 
       // ---- the value: 0 -> 17 (lands 1.021), 17 -> 6.4 (lands 3.077), 6.4 -> 0 (3.62-3.93) ----
-      var R1a = 0.12, RD0 = 3.62, RD1 = 3.93;
+      var R1a = 0.12, RD0 = 3.65, RD1 = 3.94;
       function V(t) {
         if (t < R1a) return 0;
-        if (t < BT.s1) return 17 * (1 - Math.pow(1 - seg(t, R1a, BT.s1 - R1a), 2.2));
+        if (t < BT.s1) return 17 * (1 - Math.pow(1 - seg(t, R1a, BT.s1 - R1a), 1.7));
         if (t < BT.d2) return 17;
         if (t < BT.s2) return 17 - 10.6 * E.p3o(seg(t, BT.d2, BT.s2 - BT.d2));
         if (t < RD0) return 6.4;
@@ -109,12 +109,12 @@
         BK.cometAt(fx, 0.17 * E.p2io(gx), gx > 0 && gx < 1 ? 0.85 * Math.sin(Math.PI * gx) : 0, 0, 0.022);
 
         // ---- the number ----
-        var ap = seg(t, 0.10, 0.18), col = seg(t, 3.70, 0.24);
-        var o = E.p2o(ap) * (1 - E.p2i(seg(t, 3.72, 0.21)));
+        var ap = seg(t, 0.10, 0.18), col = seg(t, 3.73, 0.22);
+        var o = E.p2o(ap) * (1 - E.p2i(seg(t, 3.75, 0.19)));
         var sv = t < BT.d2 ? 0.9396 + 0.00943 * v : 1 + 0.1 * (1 - w.wdec);   // grows with the count, settles to 1 for "~6.4%"
         var s = lerp(0.88, 1, E.p3o(ap)) * sv * (1 + punch(t, BT.s1) + punch(t, BT.s2)) * lerp(1, 0.55, E.p3i(col));
         var wd = w.wdec;
-        var wtil = E.p3o(seg(t, 2.80, 0.28)) * (1 - E.p2i(seg(t, 3.58, 0.12)));
+        var wtil = E.p3o(seg(t, 2.80, 0.28)) * (1 - E.p2i(seg(t, 3.64, 0.12)));
         function vb(a, b) { return Math.min(24, Math.abs(a - b) * 60 * 0.45); }
         var sh1 = seg(t, BT.s1 + 0.01, 0.45), sh2 = seg(t, BT.s2 + 0.01, 0.45);
         num.update({
@@ -141,7 +141,7 @@
           BK.setBlock($("headA"), 1 - 0.4 * fa, fa > 0 ? "perspective(700px) rotateX(" + BK.f2(90 * E.p2i(fa)) + "deg)" : "none", 7 * E.p2i(fa));
         } else BK.S($("headA"), "visibility", "hidden");
         var fb = seg(t, BT.d2 + 0.11, 0.32);
-        if (BK.maskRise($("headB"), hB, t, { tin: BT.d2 + 0.11, dur: 0, tout: 3.64, odur: 0.2, ostag: 0.035, odir: "down" })) {
+        if (BK.maskRise($("headB"), hB, t, { tin: BT.d2 + 0.11, dur: 0, stag: 0, tout: 3.64, odur: 0.2, ostag: 0.035, odir: "down" })) {
           BK.setBlock($("headB"), Math.min(1, 0.4 + fb * 2), fb < 1 ? "perspective(700px) rotateX(" + BK.f2(-90 * (1 - E.bo(fb, 1.3))) + "deg)" : "none", 7 * (1 - E.p3o(fb)));
           BK.S($("headB"), "visibility", "visible");
         }

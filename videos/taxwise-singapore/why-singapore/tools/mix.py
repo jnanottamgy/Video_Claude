@@ -109,23 +109,36 @@ def build_cues():
     cue(18.62, "bicycle-chain", -15, len=0.85)             # hand sweeping
     cue(19.537, "ping", -9)                                # 15 MIN lands
     cue(20.08, "woosh-3", -12, hp=200)                     # stopwatch retracts
-    # ---- 04 GO GLOBAL
-    cue(20.58, "digital-text", -13, len=0.45)              # dots populate the globe
-    cue(20.92, "pop", -14)                                 # Singapore pin
-    for k, t in enumerate([21.05, 21.2, 21.35, 21.5]):
-        cue(t, "woosh-5", -15, hp=300, pitch=k)            # first wave of arcs
+    # ---- 04 GO GLOBAL (builder C's cue list)
+    cue(20.60, "digital-text", -13, len=0.45)              # dots fill the globe from the centre out
+    cue(20.80, "sparkle", -15)
+    cue(20.70, "woosh-5", -15, hp=300)                     # kicker + head rise
+    cue(20.917, "pop", -14)                                # Singapore pin
+    cue(20.99, "click-soft", -14)                          # SINGAPORE pill
+    for k, t in enumerate([21.03, 21.18, 21.33, 21.46]):
+        cue(t, "woosh-5", -16, hp=300, pitch=k)            # first wave of arcs (21.017-21.467)
+    cue(21.02, "counter", -14, len=0.58)                   # 0 -> 100
+    cue(21.45, "sparkle", -16)                             # landing pings
     cue(21.593, "click", -9)                               # ~100 lands
-    cue(22.621, "woosh-1", -12, hp=200)                    # second wave of arcs
-    cue(23.135, "ping", -10)                               # 29 lands
+    cue(21.95, "shine", -14)                               # sweep across ~100
+    cue(22.621, "woosh-1", -12, hp=200)                    # second wave + camera tilt
+    cue(22.63, "counter", -14, len=0.50)                   # 0 -> 29
+    cue(23.132, "ping", -10)                               # 29 lands
+    cue(23.152, "sparkle", -13)                            # every arc head flashes
     cue(23.650, "shine", -12)                              # the network glows
-    cue(24.15, "woosh-3", -12, hp=200)                     # globe retracts
-    # ---- 05 ROCK-SOLID
-    cue(24.678, "old-flash", -6)                           # AAA stamps
-    cue(24.678, "impact-bass-1", -8, hp=80)
+    cue(24.164, "slow-woosh", -15, hp=200, rev=True, end=24.56)   # arcs retract into Singapore
+    # ---- 05 ROCK-SOLID (builder C's cue list)
+    cue(24.72, "woosh-3", -11, hp=200)                     # AAA drops in from 2.2x
+    cue(24.733, "old-flash", -6)                           # the stamp: flash inside the seal
+    cue(24.733, "impact-bass-1", -8, hp=80)
+    cue(24.76, "bicycle-chain", -17, len=0.5)              # the teeth grow and turn
+    cue(25.15, "woosh-5", -15, hp=300)                     # kicker + head
     for k, t in enumerate([25.706, 25.963, 26.220]):
         cue(t, "pop", -11, pitch=k * 2)                    # agency chips
-    cue(26.734, "shine", -10)                              # tilt + sweep
-    cue(28.25, "woosh-4", -11, hp=150)                     # seal retracts
+        cue(t + 0.08, "click-soft", -16)                   # their check marks
+    cue(26.90, "shine", -11)                               # tilt + sweep across AAA (26.755-27.705)
+    cue(27.249, "sparkle", -15)                            # glint on the last A
+    cue(28.35, "woosh-4", -11, hp=150)                     # AAA lifts toward the camera, the seal retracts
     # ---- TAXWISE (builder D's cue list)
     cue(29.22, "slow-woosh", -17, hp=250)                  # a spark runs round the ring as it tightens
     cue(29.05, "woosh-5", -12, hp=250)                     # T drops in through the ring
