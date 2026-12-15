@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The US year-end reel's cover (1080x1920). What must be read sits in y 318-1380: inside Instagram's 3:4 grid crop
+         (y 240-1680) and, apart from the top lockup, inside a 1:1 crop (y 420-1500) too. -->
+    <link rel="stylesheet" href="../../design/taxwise.css" />
+    <link rel="stylesheet" href="../../design/why.css" />
+    <script src="../../design/tw-mark.js"></script>
+    <script src="../../design/us-bg.js"></script>
+    <script src="../../design/why-ring.js"></script>
+    <style>
+      html, body { margin: 0; background: #000; }
+      #lock { position: absolute; left: 0; right: 0; top: 378px; display: flex; justify-content: center; align-items: center; gap: 18px; }
+      #lock .m svg { width: 54px; height: auto; color: #d4b26a; filter: drop-shadow(0 0 8px rgba(232,196,120,.35)); }
+      #lock .t { font-family: var(--tw-sans); font-weight: 700; font-size: 30px; letter-spacing: 0.16em; color: var(--tw-ivory); }
+      #lock .t b { font-weight: 500; color: var(--tw-gold); letter-spacing: 0.30em; font-size: 22px; display: block; margin-top: 4px; }
+      #rays { position: absolute; left: 540px; top: 802px; width: 1px; height: 1px; }
+      #clock { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #date { position: absolute; left: 0; right: 0; top: 802px; transform: translateY(-50%); text-align: center; font-family: var(--tw-sans);
+        font-weight: 900; line-height: 0.92; }
+      #date .m { display: block; font-size: 64px; letter-spacing: 0.22em; color: var(--tw-ivory); margin-left: 0.22em; }
+      #date .d { display: block; font-size: 190px; letter-spacing: -0.03em; }
+      #t1 { position: absolute; left: 0; right: 0; top: 1100px; text-align: center; font-family: var(--tw-sans); font-weight: 900;
+        font-size: 112px; line-height: 0.95; color: var(--tw-ivory); letter-spacing: 0.01em; }
+      #t2 { position: absolute; left: 0; right: 0; top: 1214px; text-align: center; font-family: var(--tw-sans); font-weight: 900;
+        font-size: 90px; line-height: 1; }
+      #chip { position: absolute; left: 50%; top: 1370px; transform: translateX(-50%); padding: 14px 34px; border-radius: 999px;
+        border: 2px solid rgba(232,196,120,.75); background: rgba(11,23,52,.55); font-family: var(--tw-sans); font-weight: 800;
+        font-size: 32px; letter-spacing: 0.14em; color: var(--tw-gold-hi); white-space: nowrap;
+        box-shadow: 0 0 30px rgba(232,196,120,.25), inset 0 0 18px rgba(232,196,120,.12); }
+    </style>
+  </head>
+  <body>
+    <div id="stage" class="why-stage">
+      <svg id="rays" width="1" height="1" style="overflow:visible"></svg>
+      <div id="ringwrap" class="why-layer"></div>
+      <svg id="clock" viewBox="0 0 1080 1920"></svg>
+      <div id="date"><span class="m">DEC</span><span class="d why-gold">31</span></div>
+      <div id="lock"><div class="m" id="mk"></div><div class="t">TAXWISE<b>CONSULTANTS</b></div></div>
+      <div id="t1">5 TAX MOVES</div>
+      <div id="t2" class="why-gold">BEFORE MIDNIGHT</div>
+      <div id="chip">US TAX YEAR 2026</div>
+    </div>
+    <script>
+      usBG.mount(document.getElementById("stage"));
+      usBG.draw(5.2);
+      var rw = document.getElementById("ringwrap");
+      rw.innerHTML = whyRing.markup({ id: "cr" });
+      var svg = rw.querySelector("svg");
+      svg.style.transformOrigin = "540px 880px";
+      svg.style.transform = "translate(0px, -78px) scale(0.80)";
+      document.getElementById("cr-track").setAttribute("opacity", "1");
+      whyRing.setGauge("cr", 59 / 60);
+      // 60 minute ticks inside the ring (12 long), and the hands at 11:59, drawn behind the date
+      var c = document.getElementById("clock"), s = "", cx = 540, cy = 802, R = 240;
+      for (var i = 0; i < 60; i++) {
+        var a = i / 60 * Math.PI * 2 - Math.PI / 2, L = i % 5 ? 10 : 24, w = i % 5 ? 2 : 4;
+        s += '<line x1="' + (cx + Math.cos(a) * (R - 8)) + '" y1="' + (cy + Math.sin(a) * (R - 8)) + '" x2="' + (cx + Math.cos(a) * (R - 8 - L)) +
+          '" y2="' + (cy + Math.sin(a) * (R - 8 - L)) + '" stroke="rgba(243,226,174,' + (i % 5 ? 0.45 : 0.9) + ')" stroke-width="' + w + '" stroke-linecap="round"/>';
+      }
+      function hand(frac, len, w, op) { var a = frac * Math.PI * 2 - Math.PI / 2;
+        return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(a) * len) + '" y2="' + (cy + Math.sin(a) * len) +
+          '" stroke="rgba(243,226,174,' + op + ')" stroke-width="' + w + '" stroke-linecap="round"/>'; }
+      s += hand(59 / 60 / 12 + 11 / 12, 120, 10, 0.22) + hand(59 / 60, 190, 6, 0.22);
+      c.innerHTML = s;
+      var rays = document.getElementById("rays"), r = "";
+      for (var k = 0; k < 28; k++) { var b = k / 28 * Math.PI * 2, b2 = b + 0.045, RR = 640;
+        r += '<path d="M0,0 L' + (Math.cos(b) * RR).toFixed(1) + ',' + (Math.sin(b) * RR).toFixed(1) + ' L' + (Math.cos(b2) * RR).toFixed(1) + ',' +
+          (Math.sin(b2) * RR).toFixed(1) + ' Z" fill="rgba(243,226,174,' + (k % 2 ? 0.035 : 0.06) + ')"/>'; }
+      rays.innerHTML = r;
+      document.getElementById("mk").innerHTML = twMarkSVG({ fill: "currentColor" });
+    </script>
+  </body>
+</html>
