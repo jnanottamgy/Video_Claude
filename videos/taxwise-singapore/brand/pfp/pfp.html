@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- TaxWise Instagram profile pictures, 1080x1080. Instagram shows them as a circle (as small as 32 px), so the
+         mark sits well inside the inscribed circle with no small text. Variant by URL hash: #signature #clean #ivory -->
+    <link rel="stylesheet" href="../../design/taxwise.css" />
+    <script src="../../design/tw-mark.js"></script>
+    <style>
+      html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; }
+      #pfp { position: relative; width: 1080px; height: 1080px; overflow: hidden; }
+      #mark { position: absolute; left: 50%; top: 50%; width: 500px; transform: translate(-50%, -51.5%); }
+      #mark svg { width: 500px; height: auto; display: block; overflow: visible; }
+      #ring { position: absolute; inset: 0; }
+      /* signature: midnight navy with a royal-blue glow, gold metal mark, a thin gold ring just inside the crop */
+      .signature { background:
+          radial-gradient(60% 60% at 50% 46%, rgba(58,79,214,0.42) 0%, rgba(31,43,140,0.18) 45%, rgba(31,43,140,0) 72%),
+          radial-gradient(70% 50% at 50% 110%, rgba(232,196,120,0.14) 0%, rgba(232,196,120,0) 70%),
+          linear-gradient(180deg, #0c1838 0%, #07102a 55%, #040914 100%); }
+      .signature #mark svg { filter: drop-shadow(0 6px 0 rgba(40,26,6,0.55)) drop-shadow(0 0 34px rgba(232,196,120,0.38)); }
+      /* clean: flat deep navy, gold mark, nothing else */
+      .clean { background: #0b1734; }
+      .clean #mark svg { filter: drop-shadow(0 4px 0 rgba(30,20,5,0.45)); }
+      /* ivory: the brand's original look, navy mark with a gold edge on warm ivory */
+      .ivory { background: radial-gradient(75% 75% at 50% 42%, #fbf8f1 0%, #f4efe3 60%, #ebe3cf 100%); }
+      .ivory #mark svg { filter: drop-shadow(0 10px 18px rgba(11,23,52,0.22)); }
+    </style>
+  </head>
+  <body>
+    <div id="pfp"><svg id="ring" viewBox="0 0 1080 1080"></svg><div id="mark"></div></div>
+    <script>
+      var v = (location.hash || "#signature").slice(1);
+      document.getElementById("pfp").className = v;
+      var gold = '<linearGradient id="g" x1="0" y1="0" x2="0" y2="1114" gradientUnits="userSpaceOnUse">' +
+        '<stop offset="0" stop-color="#fff4d2"/><stop offset="0.34" stop-color="#ecd08e"/><stop offset="0.62" stop-color="#cfa75a"/>' +
+        '<stop offset="1" stop-color="#a57f3a"/></linearGradient>';
+      var fill = v === "ivory" ? "#0e1b4a" : "url(#g)";
+      var stroke = v === "ivory" ? "url(#g)" : "none";
+      var svg = twMarkSVG({ fill: fill, stroke: stroke, strokeWidth: v === "ivory" ? 14 : 0 });
+      svg = svg.replace('<path', '<defs>' + gold + '</defs><path');
+      document.getElementById("mark").innerHTML = svg;
+      if (v === "ivory") {                 // the diamond in gold, as an accent
+        var d = document.querySelector("#mark .tw-diamond"); d.setAttribute("fill", "url(#g)");
+      }
+      if (v === "signature") {             // a thin gold ring just inside Instagram's circle crop, and a soft sheen on the mark
+        document.getElementById("ring").innerHTML =
+          '<defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1080" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0" stop-color="#fbefc8"/><stop offset="0.5" stop-color="#d4b26a"/><stop offset="1" stop-color="#9c7a35"/></linearGradient>' +
+          '<filter id="rb"><feGaussianBlur stdDeviation="6"/></filter></defs>' +
+          '<circle cx="540" cy="540" r="486" fill="none" stroke="rgba(232,196,120,0.45)" stroke-width="10" filter="url(#rb)"/>' +
+          '<circle cx="540" cy="540" r="486" fill="none" stroke="url(#rg)" stroke-width="7"/>';
+      }
+    </script>
+  </body>
+</html>
