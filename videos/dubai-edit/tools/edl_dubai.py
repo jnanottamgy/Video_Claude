@@ -8,10 +8,10 @@ every 0.84176 s (kick on 1, snare on 2 and 4), bars from 1.711; the pre-chorus a
 nothing else" 22.76-24.44, "so if you would just come over" 25.00-26.12); the chorus at 28.65 ("It's nights like
 this" 28.36-29.48); the last line "It's nights like this." 35.16-36.20, then the echo to 38.5.
 
-The story: a face in the wind, a neon sign flickering on in the silence -> the drop: the city at night, and the
-main character all over it -> the days (drives, the sea, the steps, the mirror) -> golden hour slows everything
-down (the aura) -> the chorus: the Burj's lasers switch on with the title -> back to the face, the neon dies, black
-(the loop starts on the same face).
+The story: arriving over Dubai at night, a neon sign flickering on, the main character strobing past in the
+silence -> the drop: the city at night, and the main character all over it -> the days (drives, the sea, the steps,
+the mirror) -> golden hour slows everything down (the aura) -> the chorus: the Burj's lasers switch on with the
+title -> the face, the neon dies, black.
 """
 import functools
 import json
@@ -181,17 +181,37 @@ def beat_flicker(times, depth=0.55):
 
 
 # ============================================================================================ COLD OPEN (0 - 1.71)
-# A face in the wind, slowed right down; the picture flickers on like a tube light, a neon sign stutters to life
-# in the silence before the drop, and the picture strobes out until only the neon is left.
+# Arriving: Dubai at night through the plane window, in a cinematic strip. The picture flickers on like a tube light
+# and a neon sign stutters to life under it. In the silence before the drop the main character's best moments
+# strobe past, full frame, like a camera on burst; then black, and only the neon is left.
 
-OPEN_GAIN = {0: 0.0, 1: 0.0, 2: 2.0, 3: 0.12, 4: 0.0, 5: 1.5, 6: 0.45, 7: 1.15,
-             30: 0.3, 31: 1.4, 32: 1.0, 34: 0.0, 35: 0.0, 36: 1.7, 37: 0.4, 38: 1.0, 40: 0.0, 41: 1.45, 42: 0.12,
-             43: 0.0, 44: 0.95, 45: 0.0, 46: 0.0, 47: 2.0, 48: 0.0, 49: 0.0, 50: 0.0}
+def fr(f):
+    return f / FPS
 
-shot("O1", 0.0, cut(0), clip="S21X", src=speedmap((0.0, 0.08), [(0.0, 0.42), (1.0, 0.34), (1.75, 0.3)]), interp="flow",
-     view=path([(0.0, 1704, 816, 918), (1.75, 1690, 800, 830)]), look="skin", matte="human", max_scale=1.0,
-     overlays=[A.aura((1.0, 0.72, 0.62), 0.55, 0.12, 0.35), leak(0.16, 3), sparkle((300, 250, 1000, 1000), 6, 7, 0.35),
-               exposure(OPEN_GAIN)])
+
+OPEN_GAIN = {0: 0.0, 1: 0.0, 2: 2.0, 3: 0.12, 4: 0.0, 5: 1.5, 6: 0.45, 7: 1.15}
+STRIP = (735, 1185)                                          # the 2.4:1 strip, mid-frame
+O1 = shot("O1", 0.0, fr(30), layout="panels", look="night", panels=[], bg=(0.0, 0.0, 0.0), pre=[("exposure", 1.75)],
+          overlays=[city_glints(6, 0.3, 0.55, seed=9), exposure(OPEN_GAIN)])
+O1["panels"].append(sub("O1a", O1, clip="S27X", src=(0.05, 1.0), view=path([(0.0, 1440, 600, 2880), (1.0, 1500, 620, 2560)]),
+                        aspect=W / (STRIP[1] - STRIP[0]), rect=(0, STRIP[0], W, STRIP[1]), appear=-1.0, style="pop"))
+
+# the burst: (first frame, frames, clip, source s, view, look, exposure per frame); black frames between them
+GLIMPSES = [(30, 3, "S20", 1.90, (450, 712, 540), "gold", (1.7, 1.15, 1.0)),          # golden-hour smile
+            (34, 3, "S21X", 1.28, (1528, 816, 918), "skin", (1.6, 1.1, 1.0)),        # the smirk by the flag
+            (38, 2, "S03", 0.10, (360, 640, 720), "night", (1.6, 1.0)),              # the dune, the ring light
+            (41, 2, "S00B", 1.60, (2030, 816, 918), "mirror", (1.6, 1.0)),           # the pout
+            (44, 1, "S12", 0.50, (360, 853, 480), "skin", (1.5,)),                    # the steps
+            (46, 1, "S05", 0.45, (280, 700, 560), "skin", (1.5,))]                    # the lift
+f_ = 30
+for k, (f0, n, clip, s0, view, lk, gains) in enumerate(GLIMPSES):
+    if f0 > f_:
+        shot(f"OK{k}", fr(f_), fr(f0), layout="black", look=None)
+    shot(f"OG{k}", fr(f0), fr(f0 + n), clip=clip, src=(s0, 1.0), view=view, look=lk,
+         overlays=[exposure({f0 + i: g for i, g in enumerate(gains)})])
+    f_ = f0 + n
+shot("OW", fr(f_), fr(f_ + 1), layout="custom", look=None, draw=lambda spec, t, f, R: np.full((H, W, 3), 0.92, np.float32))
+shot("OK9", fr(f_ + 1), cut(0), layout="black", look=None)
 
 # ============================================================================================ DROP (1.71 - 5.90)
 
@@ -215,17 +235,21 @@ shot("D3", cut(2), cut(3), clip="S02", src=(0.5, 1.0), view=(360, 640, 720), loo
 D4_SRC = speedmap((cut(3), 0.3), [(cut(3), 1.0), (4.40, 1.0), (4.50, 0.28), (5.45, 0.28), (5.80, 1.5), (cut(5), 1.5)])
 
 
-def aura_text(img, t):
+PASSION_SIZE = int(960 / (sum(gfx.font(A.F_ANTON, 100).getlength(c) for c in "PASSION") / 100 + 0.08 * 6))
+
+
+def passion_text(img, t):
+    """The lyric, sung right here: PASSION rises behind the main character on the dune as time slows."""
     if not (4.44 <= t < cut(5)):
         return img
-    s = slam_scale(t, 4.44, 0.12, 1.7) * (1 + 0.05 * (t - 4.44))           # slams in, then keeps growing
+    s = slam_scale(t, 4.44, 0.12, 1.7) * (1 + 0.04 * (t - 4.44))           # slams in, then keeps growing
     a = A.clamp((t - 4.44) / 0.05 + 0.2) * A.clamp((cut(5) - t) / 0.12)
-    return A.neon(img, "AURA", 540, 930, a, A.F_ANTON, int(440 * s), A.GOLD, 0.1, 0.6)
+    return A.neon(img, "PASSION", 540, 930, a, A.F_ANTON, int(PASSION_SIZE * s), A.GOLD, 0.08, 0.6)
 
 
 shot("D4", cut(3), cut(5), clip="S03", src=D4_SRC, interp="flow", view=(360, 640, 720), look="night", matte="human",
      fx=[("zoom", 4.45, cut(5), 1.0, 1.1), ("punch", 4.44, 0.05, 0.35)],
-     overlays=[behind(aura_text), A.aura(A.GOLD, 0.8, 0.22, 0.6, t0=4.40)], tx=A.tx_flick(A.FLICK_HARD, 4))
+     overlays=[behind(passion_text), A.aura(A.GOLD, 0.8, 0.22, 0.6, t0=4.40)], tx=A.tx_flick(A.FLICK_HARD, 4))
 
 # ============================================================================================ VERSE (5.90 - 21.91)
 
@@ -445,10 +469,11 @@ CAPTIONS = [([(22.76, "i"), (23.00, "think"), (23.24, "about"), (23.56, "you")],
             ([(23.88, "and"), (24.12, "nothing"), (24.44, "else")], 1345, 25.0),
             ([(25.00, "so"), (25.24, "if"), (25.40, "you"), (25.56, "would")], 1250, 26.90),
             ([(25.80, "just"), (25.96, "come"), (26.12, "over")], 1345, 26.90)]
-TAGS = [(cut(5) + 0.03, cut(6) - 0.02, "MUSEUM OF THE FUTURE", "25.2192° N   55.2818° E"),
-        (cut(19) + 0.03, cut(20) - 0.02, "ATLANTIS THE PALM", "25.1304° N   55.1171° E"),
-        (cut(20) + 0.12, cut(22) - 0.04, "BURJ KHALIFA", "25.1972° N   55.2744° E"),
-        (cut(22) + 0.03, cut(23) - 0.02, "THE DUBAI MALL", "25.1985° N   55.2796° E")]
+TAGS = [(0.30, 1.0, "DUBAI, UAE", "25.2048° N   55.2708° E", 560),                    # arriving
+        (cut(5) + 0.03, cut(6) - 0.02, "MUSEUM OF THE FUTURE", "25.2192° N   55.2818° E", 300),
+        (cut(19) + 0.03, cut(20) - 0.02, "ATLANTIS THE PALM", "25.1304° N   55.1171° E", 300),
+        (cut(20) + 0.12, cut(22) - 0.04, "BURJ KHALIFA", "25.1972° N   55.2744° E", 300),
+        (cut(22) + 0.03, cut(23) - 0.02, "THE DUBAI MALL", "25.1985° N   55.2796° E", 300)]
 
 
 def neon_words(img, t):
@@ -480,10 +505,10 @@ def hud(img, t, f, spec, R):
             k = 0.32 * A.clamp((t - words[0][0] + 0.1) / 0.3) * A.clamp((until - t) / 0.35)
             img = A.shade_band(img, y - 70, y + 60, k)
             A.caption(ov, t, words, y, 78, A.F_PLAYB, (1.0, 0.97, 0.94), until)
-    for t0, t1, title, sub_ in TAGS:
+    for t0, t1, title, sub_, y in TAGS:
         if t0 <= t < t1:
             ov = gfx.blank() if ov is None else ov
-            A.loc_tag(ov, t, t0, title, sub_, 86, 300, t1)
+            A.loc_tag(ov, t, t0, title, sub_, 86, y, t1)
     if ov is not None:
         img = gfx.over(img, ov)
     return neon_words(img, t)

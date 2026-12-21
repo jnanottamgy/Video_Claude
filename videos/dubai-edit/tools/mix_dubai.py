@@ -4,9 +4,9 @@
     -> renders/audio/mix.wav        song + effects, -14 LUFS integrated, -1.2 dBTP
     -> renders/audio/sfx_only.wav   the effects alone (to post with the song added in the Instagram app instead)
 
-Effects: the SFX library (library/sfx, placed by their hit points), the media-use bundle, and two made here: @zap, a
-fluorescent tube catching (a burst of mains buzz with crackle), for every light flicker, and @hum, the neon sign's
-steady 100 Hz buzz. Levels are set against the song's short-term level at each moment, so a whoosh in the quiet
+Effects: the SFX library (library/sfx, placed by their hit points), the media-use bundle, and three made here: @zap,
+a fluorescent tube catching (a burst of mains buzz with crackle), for every light flicker; @hum, the neon sign's
+steady 100 Hz buzz; and @shutter, a camera on burst under the strobe of glimpses before the drop. Levels are set against the song's short-term level at each moment, so a whoosh in the quiet
 intro and one under the drums both sit just under the beat (an effect's own level is its loudest 100 ms).
 """
 import json
@@ -69,6 +69,23 @@ def load(name):
         y /= np.abs(y).max() + 1e-9
         _cache[name] = (np.stack([y, np.roll(y, 23 + seed % 11)], 1), 0.003)
         return _cache[name]
+    if name.startswith("@shutter"):                  # a camera shutter on burst: click-clack, a dry mechanical pair
+        seed = int(name[8:] or 0)
+        rng = np.random.default_rng(100 + seed)
+        n = int(0.09 * SR)
+        t = np.arange(n) / SR
+        y = np.zeros(n)
+        for t0, a in ((0.0, 1.0), (0.026 + 0.006 * rng.random(), 0.7)):
+            i = int(t0 * SR)
+            m = n - i
+            tt = t[:m]
+            click = rng.standard_normal(m) * np.exp(-tt / 0.0025)
+            click = sosfilt(butter(2, [1800, 9000], "band", fs=SR, output="sos"), click)
+            thunk = np.sin(2 * np.pi * (380 + 80 * rng.random()) * tt) * np.exp(-tt / 0.008) * 0.5
+            y[i:] += a * (click * 1.4 + thunk)
+        y /= np.abs(y).max() + 1e-9
+        _cache[name] = (np.stack([y, np.roll(y, 9)], 1), 0.001)
+        return _cache[name]
     if name.startswith("@hum"):                      # a neon sign's hum, ~2.5 s, looped by the cue length
         t = np.arange(int(2.6 * SR)) / SR
         y = sum(np.sin(2 * np.pi * 100 * k * t + k) * a for k, a in ((1, 1.0), (2, 0.6), (3, 0.35), (4, 0.25), (6, 0.12), (8, 0.06)))
@@ -128,12 +145,15 @@ def zaps(frames, rel=-9.0, seed=0, **o):
 
 
 def build():
-    # ---------------------------------------------------------------- the cold open: the tube light, the neon, the silence
+    # ---------------------------------------------------------------- the cold open: arriving, the neon, the burst
     zaps([2, 5, 7], None, 0, abs=-24)                                   # the picture flickers on
+    cue(0.32, "digital-text", None, abs=-31, len=0.45)                  # DUBAI, UAE types on
     zaps([14, 16, 17, 19, 22, 23, 26], None, 10, abs=-27)               # the neon sign stutters to life
     cue(0.62, "@hum", None, abs=-36, len=1.1, fade=0.25)                # ...and hums
-    zaps([31, 36, 41, 44, 47], None, 20, abs=-22)                       # the strobe in the silence
-    cue(fr(47), "old-flash", None, abs=-22)                             # the last flash
+    for k, f in enumerate([30, 34, 38, 41, 44, 46]):                    # the burst: a shutter on every glimpse
+        cue(fr(f), "@shutter%d" % k, None, abs=-19 - 0.5 * k)
+        cue(fr(f), "@zap%d" % (20 + k), None, abs=-26)
+    cue(fr(47), "old-flash", None, abs=-21)                             # the white frame
     cue(0.95, "cinematic-woosh", None, abs=-24, rev=True, end=DROP - 0.01, hp=120)   # the inhale into the drop
     # ---------------------------------------------------------------- the drop
     cue(DROP, "cinematic-electric-hit", -3, hp=50)
@@ -142,7 +162,7 @@ def build():
     zaps([76 - 2, 76, 76 + 2], -10, 30)                                 # flicker into the mirror pout
     cue(cut(2) - 0.02, "fast-swoosh", -10, hp=200)                      # whip up to the marina
     zaps([127 - 4, 127 - 2, 127, 127 + 2], -10, 40)                     # the hard flicker into the desert
-    cue(4.44, "sword-impact", -7, hp=110)                               # AURA
+    cue(4.44, "sword-impact", -7, hp=110)                               # PASSION
     cue(4.44, "cinematic-electric-hit", -10, hp=80)
     cue(4.46, "slow-motion", -12, hp=100, len=1.0)                      # time slows on "passion"
     cue(4.50, "shine", -13)
