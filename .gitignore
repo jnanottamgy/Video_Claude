@@ -55,3 +55,19 @@ videos/shelf-wall-reveal/assets/reel-snapshot.png
 /library/sfx/**/*.wav
 /library/sfx/**/*.mp3
 /library/sfx-import/
+
+# Artem Novitckii's editing skills: the code is committed (MIT); what setup fetches is not.
+# Kept last: it must override the !vendor/**/*.mp4 rule above.
+# scripts/setup-editing-skills.sh puts the kit's venv, GSAP and the cutout model here, and the
+# sample media, whose rights are not the repo's to redistribute (assets/style-showcase/README.md).
+/vendor/.cache/
+/vendor/claude-editing-skills/kit/.venv/
+/vendor/claude-editing-skills/kit/vendor/
+/vendor/claude-editing-skills/kit/models/
+/vendor/claude-editing-skills/.work/
+/vendor/claude-editing-skills/assets/style-showcase/*
+!/vendor/claude-editing-skills/assets/style-showcase/README.md
+!/vendor/claude-editing-skills/assets/style-showcase/sources.json
+/vendor/claude-editing-skills/docs/style-showcase/*
+!/vendor/claude-editing-skills/docs/style-showcase/README.md
+*.transcript.json

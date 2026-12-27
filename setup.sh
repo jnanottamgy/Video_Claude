@@ -42,9 +42,14 @@ say "Null Motion (fetched, never committed: upstream has no licence)"
 "$(dirname "$0")/scripts/fetch-nullmotion.sh" \
   || echo "Null Motion fetch failed. It is optional: re-run scripts/fetch-nullmotion.sh later." >&2
 
+say "Editing skills (Artem Novitckii): kit venv, GSAP, cutout model, sample media"
+"$(dirname "$0")/scripts/setup-editing-skills.sh" \
+  || echo "Editing-skills setup failed. Re-run scripts/setup-editing-skills.sh later." >&2
+
 say "Verify"
 ffmpeg -version 2>/dev/null | head -1 || echo "ffmpeg MISSING"
 [ -f "$(dirname "$0")/vendor/nullmotion/server.js" ] && echo "nullmotion OK" || echo "nullmotion not fetched (optional)"
+[ -x "$(dirname "$0")/vendor/claude-editing-skills/kit/.venv/bin/python" ] && echo "editing-skills kit OK" || echo "editing-skills kit not set up"
 python3 -c "import requests, librosa, numpy; print('python helpers OK')" || true
 python3 -c "import whisper; print('whisper OK')" 2>/dev/null || echo "whisper not installed (optional)"
 echo "skills wired: $(ls .claude/skills 2>/dev/null | wc -l)"
@@ -54,5 +59,6 @@ cat <<'NOTE'
 Done. API keys are NOT set by this script — copy .env.example to .env and fill in
 whichever you need:
   ELEVENLABS_API_KEY  transcription + voice for video-use and the toolkit
+  GROQ_API_KEY        transcription for the six talking-head editing skills
 See README.md for which skill needs what.
 NOTE

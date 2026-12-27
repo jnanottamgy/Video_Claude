@@ -1,6 +1,6 @@
 ---
 name: nullmotion
-description: Null Motion's 26 ready-made HyperFrames motion templates (notification toasts, AI chat simulation, prompt typing, app-icon lineups, CTA pills and clicks, stat bars, leaderboard, line growth, candlesticks, phone mockup, kinetic headline, blur logo reveal, cinematic HUD), plus its ad-breakdown viewer that plays a finished motion-graphics ad over black-and-white per-section drafts. Use when a UI-style or social motion graphic close to one of these templates is wanted, as an overlay for footage or a standalone clip: copy the closest template, change its text, and render it with HyperFrames instead of building from scratch. Also use when someone mentions Null Motion or NullMotion. For a fully custom motion design, use /hyperframes.
+description: "Null Motion's 26 ready-made HyperFrames motion templates (notification toasts, AI chat simulation, prompt typing, app-icon lineups, CTA pills and clicks, stat bars, leaderboard, line growth, candlesticks, phone mockup, kinetic headline, blur logo reveal, cinematic HUD), plus its ad-breakdown viewer that plays a finished motion-graphics ad over black-and-white per-section drafts. Use when a UI-style or social motion graphic close to one of these templates is wanted, as an overlay for footage or a standalone clip: copy the closest template, change its text, and render it with HyperFrames instead of building from scratch. Also use when someone mentions Null Motion or NullMotion. For a fully custom motion design, use /hyperframes."
 ---
 
 # Null Motion

@@ -1,6 +1,6 @@
 # Video_Claude — working notes for Claude Code
 
-An AI video-production workspace. 35 skills across five upstream projects. See
+An AI video-production workspace. 50 skills across eight upstream projects. See
 `README.md` for the full inventory.
 
 ## Picking an engine
@@ -13,6 +13,9 @@ Four engines are installed and they overlap. Choose by the *input*, not by taste
 | A brief/URL/PR and wants motion graphics, no footage | `/hyperframes` (routes itself) |
 | An existing React codebase, or wants video as React components | `remotion-best-practices` (router) |
 | A UI or social motion graphic close to a stock template (toasts, AI chat, prompt typing, CTA, stat bars, HUD) | `nullmotion`: copy the template, change the text, render with HyperFrames |
+| A talking-head clip to turn into a templated 9:16 reel (3 trial-reel looks, graphics behind you, explainer panel, split screen, tier list, story cards, orbiting photo cards) | the editing skills: `/trial-reels`, `/behind-the-person`, `/explainer`, `/split-screen`, `/ranking-list`, `/storytelling`, `/orbit-reel` and the other photographic styles |
+| A long video to cut into short clips (podcast, interview, an action montage cut on every hit) | `clipify` |
+| A reel idea, a hook, a script, or why a post flopped | `virality` |
 | A need to *generate* voiceover, music, images, or AI clips | toolkit skills: `elevenlabs`, `acestep`, `ideogram4`, `ltx2`, `qwen-edit` |
 | Raw encode/convert/concat work | `ffmpeg` |
 
@@ -30,6 +33,12 @@ HyperFrames composition without reading it first.
   `vendor/claude-code-video-toolkit/tools/voiceover.py`.
 - `video-use` references its helpers by bare name (`transcribe.py`, `render.py`) —
   those are at `.agents/skills/video-use/helpers/`.
+- `vendor/claude-editing-skills/` — Artem Novitckii's 11 editing skills and their shared `kit/`.
+  Each skill finds the kit through its folder's real path, so `.agents/skills/<name>` links into
+  `vendor/claude-editing-skills/skills/<name>`. `scripts/setup-editing-skills.sh` (run by `setup.sh`)
+  builds `kit/.venv`, pulls GSAP from npm (the CDNs are blocked), downloads the cutout model and
+  fetches the sample media. All of that is gitignored: the sample photographs and demo clip are not
+  ours to redistribute. The six talking-head skills need `GROQ_API_KEY`.
 - `vendor/nullmotion/` — the Null Motion app, fetched by `scripts/fetch-nullmotion.sh`
   (`setup.sh` runs it). **Gitignored: upstream has no licence and this repo is public.**
   Never commit it, or a template copied from it; copies go to the gitignored `edit/nullmotion/`.
