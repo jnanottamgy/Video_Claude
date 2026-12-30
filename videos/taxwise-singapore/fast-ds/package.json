@@ -1,0 +1,9 @@
+{
+  "name": "taxwise-fast-ds",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "npx --yes hyperframes@0.8.191 check",
+    "render": "npx --yes hyperframes@0.8.191 render"
+  }
+}
