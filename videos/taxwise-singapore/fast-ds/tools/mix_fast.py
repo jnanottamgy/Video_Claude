@@ -1,4 +1,4 @@
-"""The FAST-DS reel's sound: the voiceover on top, a ticking-clock bed under it (midnight is the deadline), and
+"""The FAST-DS reel's sound: the voiceover on top, a ticking-clock bed under it (it is a deadline reel), and
 sound effects on every slam, card and cut, mastered for Instagram.
 
   python3 tools/mix_fast.py   ->  audio/mix.wav (-14 LUFS integrated, -1.2 dBTP)
@@ -7,7 +7,8 @@ The bed is made here: a low drone, a clock ticking every half second that double
 through the Black Money Act section and stops for the call to action, which resolves onto a warm chord and a bell.
 Effects: the SFX library (library/sfx, by hit points), the media-use bundle, and a few made here (@tick, @bell,
 @coin, @thump, @stamp). Every level is set against the voiceover's speech level; the bed ducks under the voice.
-Times come from timing.js (the Whisper word times), so the hits land with the graphics.
+Times come from timing.js (the Whisper word times), so the hits land with the graphics. The deadline moved to
+31 January 2027 on 30 December 2026: the clock now strikes out DEC 31 and turns to JAN 31, 2027.
 """
 import json, os, re, subprocess, sys
 import numpy as np, pyloudnorm as pyln, soundfile as sf
@@ -122,9 +123,11 @@ def build():
     cue(W["fastds"], "build-up-1", -15, hp=150)                 # the build into FAST-DS (its end lands on the slam)
     cue(W["fastds"], "sword-impact", -8, hp=110)                # FAST-DS
     cue(W["fastds"] + 0.06, "shine", -12)
-    cue(W["closes"] - 0.1, "woosh-5", -15, hp=300)              # the clock appears
-    cue(W["midnight"], "bicycle-chain", -15, len=0.6)           # the hands sweep to 11:59
-    cue(W["midnight"] + 0.05, "@bell", -9)                      # midnight
+    cue(W["has"] - 0.1, "woosh-5", -15, hp=300)                 # the clock appears: DEC 31...
+    cue(W["has"], "bicycle-chain", -15, len=0.5)                # ...the hands sweep to 11:59
+    cue(W["extended"] + 0.05, "@stamp", -9)                     # "extended": the old date struck out
+    cue(W["jan"] - 0.05, "shine", -10); cue(W["jan"], "@bell", -10)   # JAN 31, 2027: time back on the clock
+    cue(W["jan"] - 0.05, "bicycle-chain", -17, len=0.6, pitch=-3)
     # S4: two ways in
     cue(sl("s4") - 0.02, "fast-swoosh", -12, hp=200)
     cue(W["already"] - 0.05, "woosh-5", -17, hp=300)
@@ -144,7 +147,7 @@ def build():
     cue(W["comment"] + 0.15, "impact-bass-1", -12, hp=60)       # COMMENT
     cue(W["comment"] + 0.32, "pop", -10); cue(W["comment"] + 0.34, "shine", -10); cue(W["comment"] + 0.4, "sparkle", -15)   # FAST
     cue(W["taxwise"], "chime", -15)
-    cue(W["midnight2"] + 0.05, "@bell", -11)                    # "...before midnight": the clock strikes
+    cue(W["deadline"] + 0.05, "@bell", -11)                     # "...before the deadline": the clock strikes
 
 
 def render_cues(n, ref_db):
