@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>S.H.E.L.F · Happy New Year 2027</title>
+  <!-- A New Year greeting from S.H.E.L.F's co-founders, Jnanottam and Kartik. The brand's own system
+       (the reel's design/shelf.css): dark navy glass, silver type, one cool blue glow, Sora. The idea:
+       the year stands on a glass shelf, lit from beneath, because S.H.E.L.F gives everything its place.
+       ?fmt=post renders 1080x1350 (feed), ?fmt=story 1080x1920 (story, WhatsApp status). -->
+  <script src="fx.js"></script>
+  <script>document.documentElement.dataset.fmt = NY.fmt();</script>
+  <style>
+    @font-face { font-family: "Sora"; font-weight: 400; src: url("../shelf-reel/design/fonts/sora-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Sora"; font-weight: 600; src: url("../shelf-reel/design/fonts/sora-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Sora"; font-weight: 700; src: url("../shelf-reel/design/fonts/sora-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Sora"; font-weight: 800; src: url("../shelf-reel/design/fonts/sora-latin-800-normal.woff2") format("woff2"); }
+
+    :root {
+      --W: 1080px; --H: 1350px; --pt: 88px; --pb: 84px; --hero-w: 1000px; --msg: 38px;
+      --blue: #4f9dff; --blue-deep: #1f5fd6; --glow: 90, 160, 255;
+      --silver-mid: #e3eaf4; --silver-lo: #a9b8cd;
+    }
+    html[data-fmt="story"] { --H: 1920px; --pt: 250px; --pb: 300px; --hero-w: 1140px; --msg: 42px; }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: var(--W); height: var(--H); overflow: hidden; background: #040915; }
+    #poster {
+      position: relative; width: var(--W); height: var(--H); overflow: hidden;
+      font-family: "Sora", sans-serif; color: var(--silver-mid);
+      background:
+        radial-gradient(ellipse 60% 30% at 50% 50%, rgba(44, 100, 205, 0.42) 0%, rgba(20, 50, 120, 0.18) 48%, rgba(0, 0, 0, 0) 76%),
+        radial-gradient(ellipse 125% 85% at 50% 42%, #0f1f46 0%, #081431 46%, #040a1a 100%);
+    }
+    #fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(1, 4, 12, 0.55) 100%); }
+    #content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: var(--pt) 0 var(--pb); }
+
+    #brand { display: flex; align-items: center; gap: 20px; }
+    #brand img { height: 86px; filter: drop-shadow(0 0 16px rgba(var(--glow), 0.5)); }
+    #brand .word {
+      font-weight: 700; font-size: 52px; letter-spacing: 0.16em; margin-right: -0.16em;
+      background: linear-gradient(180deg, #ffffff 0%, #e3eaf4 55%, #a9b8cd 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    #hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #eyebrow {
+      font-weight: 600; font-size: 40px; letter-spacing: 0.44em; margin-right: -0.44em; color: #eef3fb;
+      text-shadow: 0 0 22px rgba(var(--glow), 0.55);
+    }
+    #year { display: block; width: var(--hero-w); height: auto; margin-top: 4px; overflow: visible; }
+    #msg { margin-top: 22px; font-weight: 400; font-size: var(--msg); line-height: 1.42; text-align: center; color: #c9d7ee; }
+    #msg b { font-weight: 700; color: #ffffff; }
+
+    #sign { display: flex; flex-direction: column; align-items: center; }
+    #sign .rule {
+      width: 140px; height: 2px; margin-bottom: 26px;
+      background: linear-gradient(90deg, rgba(79, 157, 255, 0), var(--blue), rgba(79, 157, 255, 0));
+      box-shadow: 0 0 12px rgba(var(--glow), 0.8);
+    }
+    #sign .with { font-weight: 400; font-size: 27px; letter-spacing: 0.05em; color: var(--silver-lo); }
+    #sign .names { margin-top: 6px; font-weight: 700; font-size: 52px; color: #ffffff; }
+    #sign .names .amp { font-weight: 400; color: var(--blue); padding: 0 0.14em; }
+    #sign .role { margin-top: 12px; font-weight: 600; font-size: 24px; letter-spacing: 0.36em; margin-right: -0.36em; color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div id="poster">
+    <svg id="fx" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="vig"></div>
+    <div id="content">
+      <div id="brand"><img src="../shelf-reel/design/shelf-mark.png" alt="" /><span class="word">S.H.E.L.F</span></div>
+
+      <div id="hero">
+        <div id="eyebrow">HAPPY NEW YEAR</div>
+        <svg id="year" viewBox="0 54 1080 376" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="chrome" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="318">
+              <stop offset="0" stop-color="#ffffff" />
+              <stop offset="0.34" stop-color="#eef3fb" />
+              <stop offset="0.53" stop-color="#b9c9e3" />
+              <stop offset="0.57" stop-color="#7894bf" />
+              <stop offset="0.8" stop-color="#cfdcf1" />
+              <stop offset="1" stop-color="#ffffff" />
+            </linearGradient>
+            <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#4f9dff" stop-opacity="0.5" />
+              <stop offset="1" stop-color="#4f9dff" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="glassTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cfe3ff" stop-opacity="0.10" />
+              <stop offset="1" stop-color="#a9cdff" stop-opacity="0.32" />
+            </linearGradient>
+            <linearGradient id="glassFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef6ff" stop-opacity="0.9" />
+              <stop offset="0.4" stop-color="#93c2ff" stop-opacity="0.55" />
+              <stop offset="1" stop-color="#3f86f0" stop-opacity="0.4" />
+            </linearGradient>
+            <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0" />
+              <stop offset="0.14" stop-color="#fff" stop-opacity="0.95" />
+              <stop offset="0.86" stop-color="#fff" stop-opacity="0.95" />
+              <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="reflFade" gradientUnits="userSpaceOnUse" x1="0" y1="318" x2="0" y2="336">
+              <stop offset="0" stop-color="#fff" stop-opacity="0.75" />
+              <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <mask id="reflMask" maskUnits="userSpaceOnUse" x="0" y="300" width="1080" height="60">
+              <polygon points="136,318 944,318 972,336 108,336" fill="url(#reflFade)" />
+            </mask>
+            <filter id="soft" x="-30%" y="-300%" width="160%" height="700%"><feGaussianBlur stdDeviation="13" /></filter>
+            <filter id="softer" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="36" /></filter>
+            <filter id="digitFx" x="-10%" y="-25%" width="120%" height="150%">
+              <feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#020814" flood-opacity="0.7" />
+              <feDropShadow dx="0" dy="0" stdDeviation="18" flood-color="#4f9dff" flood-opacity="0.42" />
+            </filter>
+          </defs>
+
+          <ellipse cx="540" cy="212" rx="480" ry="180" fill="url(#halo)" />
+          <!-- light from the strip under the shelf, on the wall below it -->
+          <ellipse cx="540" cy="398" rx="450" ry="64" fill="#4f9dff" opacity="0.22" filter="url(#softer)" />
+          <!-- the glass top, the year standing on it, its reflection in the glass -->
+          <polygon points="164,300 916,300 972,336 108,336" fill="url(#glassTop)" stroke="rgba(220,235,255,0.32)" stroke-width="1" />
+          <g mask="url(#reflMask)" opacity="0.6">
+            <text transform="translate(0 636) scale(1 -1)" x="540" y="318" text-anchor="middle" font-family="Sora" font-weight="800" font-size="300" letter-spacing="4" fill="url(#chrome)">2027</text>
+          </g>
+          <text x="540" y="318" text-anchor="middle" font-family="Sora" font-weight="800" font-size="300" letter-spacing="4"
+                fill="url(#chrome)" filter="url(#digitFx)">2027</text>
+          <!-- the front edge of the glass, catching the light, and the LED glow beneath it -->
+          <ellipse cx="540" cy="358" rx="420" ry="15" fill="#4f9dff" opacity="0.9" filter="url(#soft)" />
+          <rect x="108" y="336" width="864" height="19" rx="3" fill="url(#glassFront)" />
+          <line x1="108" y1="336.5" x2="972" y2="336.5" stroke="url(#edge)" stroke-width="2.6" />
+          <line x1="164" y1="300.5" x2="916" y2="300.5" stroke="url(#edge)" stroke-width="1" opacity="0.45" />
+          <g id="glints"></g>
+        </svg>
+        <div id="msg">Here's to a year where<br /><b>everything has its place.</b></div>
+      </div>
+
+      <div id="sign">
+        <div class="rule"></div>
+        <div class="with">Warm wishes from</div>
+        <div class="names">Jnanottam<span class="amp">&amp;</span>Kartik</div>
+        <div class="role">CO-FOUNDERS · S.H.E.L.F</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var story = NY.fmt() === "story", W = 1080, H = story ? 1920 : 1350;
+      var fx = document.getElementById("fx");
+      fx.setAttribute("viewBox", "0 0 " + W + " " + H);
+      NY.bokeh(fx, { n: 12, w: W, h: H, rmin: 24, rmax: 70, color: "#4f9dff", amax: 0.07, seed: 11 });
+      var bursts = story
+        ? [[156, 462, 140, 34, 21], [924, 400, 116, 30, 22], [935, 1290, 84, 26, 23]]
+        : [[148, 258, 136, 34, 21], [924, 222, 110, 30, 22], [935, 1030, 84, 26, 23]];
+      bursts.forEach(function (b) {
+        NY.burst(fx, { x: b[0], y: b[1], R: b[2], n: b[3], seed: b[4], color: "#9cc8ff", tip: "#ffffff", glow: "#4f9dff", width: 2, opacity: 0.55 });
+      });
+      NY.dust(fx, { n: 560, w: W, h: H, cx: W / 2, cy: H * 0.48, spread: 0.75, rmin: 0.5, rmax: 2.4, amin: 0.08, amax: 0.85, colors: ["#ffffff", "#cfe2ff", "#7fb5ff"], seed: 5 });
+
+      // glints where the chrome would catch the light
+      var gl = document.getElementById("glints");
+      [[254, 120, 24], [832, 112, 18], [585, 98, 11], [910, 292, 12], [168, 286, 9]].forEach(function (p) {
+        NY.glint(gl, p[0], p[1], p[2], "#ffffff", "#7fb5ff");
+      });
+
+      NY.ready(["400 40px Sora", "600 40px Sora", "700 40px Sora", "800 300px Sora"]);
+    })();
+  </script>
+</body>
+</html>

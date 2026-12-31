@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>TaxWise Consultants · Happy New Year 2027</title>
+  <!-- TaxWise's New Year greeting, in the reels' system (taxwise-singapore/design): navy, gold and ivory,
+       Cormorant Garamond for the greeting, Montserrat for the rest, the TW mark in gold, gold fireworks.
+       ?fmt=post renders 1080x1350 (feed, LinkedIn), ?fmt=story 1080x1920 (story, WhatsApp status). -->
+  <link rel="stylesheet" href="../taxwise-singapore/design/taxwise.css" />
+  <script src="../taxwise-singapore/design/tw-mark.js"></script>
+  <script src="fx.js"></script>
+  <script>document.documentElement.dataset.fmt = NY.fmt();</script>
+  <style>
+    :root { --W: 1080px; --H: 1350px; --pt: 80px; --pb: 78px; --hero-w: 1000px; }
+    html[data-fmt="story"] { --H: 1920px; --pt: 250px; --pb: 300px; --hero-w: 1120px; }
+    html[data-fmt="story"] #hny { font-size: 142px; }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: var(--W); height: var(--H); overflow: hidden; background: #050a17; }
+    #poster {
+      position: relative; width: var(--W); height: var(--H); overflow: hidden; color: var(--tw-ivory);
+      background:
+        radial-gradient(ellipse 58% 32% at 50% 49%, rgba(232, 196, 120, 0.15) 0%, rgba(232, 196, 120, 0.05) 45%, rgba(0, 0, 0, 0) 74%),
+        radial-gradient(ellipse 125% 85% at 50% 40%, #13224c 0%, #0b1734 42%, #050a17 100%);
+    }
+    #fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(2, 4, 10, 0.55) 100%); }
+    #frame { position: absolute; inset: 28px; border: 1px solid rgba(212, 178, 106, 0.28); border-radius: 6px; }
+    #content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: var(--pt) 0 var(--pb); }
+
+    #brand { display: flex; align-items: center; gap: 18px; }
+    #mk { width: 62px; color: #d4b26a; filter: drop-shadow(0 0 8px rgba(232, 196, 120, 0.35)); }
+    #mk svg { display: block; width: 100%; height: auto; }
+    #brand .word { font-family: var(--tw-sans); font-weight: 700; font-size: 33px; letter-spacing: 0.16em; color: var(--tw-ivory); line-height: 1; }
+    #brand .word b { display: block; font-weight: 500; font-size: 22px; letter-spacing: 0.31em; color: var(--tw-gold); margin-top: 8px; }
+
+    #hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #pre { font-family: var(--tw-serif); font-style: italic; font-weight: 500; font-size: 44px; color: var(--tw-ivory-dim); letter-spacing: 0.01em; }
+    #hny {
+      margin-top: 2px; font-family: var(--tw-serif); font-style: italic; font-weight: 600; font-size: 132px; line-height: 1.05;
+      background: linear-gradient(180deg, #fff6d8 0%, #f0d58f 38%, #cfa75a 66%, #a57f3a 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(50, 32, 6, 0.45)) drop-shadow(0 0 22px rgba(232, 196, 120, 0.28));
+      padding: 0 0.12em;                                   /* room for the italic overhang */
+    }
+    #year { display: block; width: var(--hero-w); height: auto; margin-top: -6px; overflow: visible; }
+    .divider { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+    .divider i { display: block; width: 190px; height: 1px; background: linear-gradient(90deg, rgba(212, 178, 106, 0), rgba(212, 178, 106, 0.9)); }
+    .divider i:last-child { transform: scaleX(-1); }
+    .divider b { display: block; width: 11px; height: 11px; background: var(--tw-gold); transform: rotate(45deg); box-shadow: 0 0 10px rgba(232, 196, 120, 0.6); }
+    #msg { margin-top: 26px; font-family: var(--tw-sans); font-weight: 500; font-size: 31px; line-height: 1.5; text-align: center; color: var(--tw-ivory-dim); }
+    #msg b { font-weight: 700; color: var(--tw-ivory); }
+
+    #foot { display: flex; flex-direction: column; align-items: center; }
+    #foot .from { font-family: var(--tw-serif); font-style: italic; font-weight: 500; font-size: 36px; color: var(--tw-ivory); }
+    #foot .cities { margin-top: 18px; font-family: var(--tw-sans); font-weight: 600; font-size: 22px; letter-spacing: 0.34em; margin-right: -0.34em; color: var(--tw-gold); }
+    #foot .url { margin-top: 10px; font-family: var(--tw-sans); font-weight: 600; font-size: 28px; letter-spacing: 0.06em; color: var(--tw-ivory); }
+  </style>
+</head>
+<body>
+  <div id="poster">
+    <svg id="fx" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="vig"></div>
+    <div id="frame"></div>
+    <div id="content">
+      <div id="brand"><div id="mk"></div><div class="word">TAXWISE<b>CONSULTANTS</b></div></div>
+
+      <div id="hero">
+        <div id="pre">As we close the books on 2026,</div>
+        <div id="hny">Happy New Year</div>
+        <svg id="year" viewBox="0 0 1080 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="278">
+              <stop offset="0" stop-color="#fff7dc" />
+              <stop offset="0.36" stop-color="#f0d58f" />
+              <stop offset="0.62" stop-color="#cfa75a" />
+              <stop offset="1" stop-color="#9c7a35" />
+            </linearGradient>
+            <filter id="goldFx" x="-10%" y="-20%" width="120%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#1e1202" flood-opacity="0.6" />
+              <feDropShadow dx="0" dy="0" stdDeviation="20" flood-color="#e8c478" flood-opacity="0.32" />
+            </filter>
+          </defs>
+          <text x="540" y="278" text-anchor="middle" font-family="Cormorant Garamond" font-weight="600" font-size="400"
+                style="font-variant-numeric: lining-nums" fill="url(#gold)"
+                filter="url(#goldFx)">2027</text>
+          <g id="glints"></g>
+        </svg>
+        <div class="divider"><i></i><b></b><i></i></div>
+        <div id="msg">Thank you for trusting us with what matters.<br />Wishing you <b>clarity, growth and prosperity</b><br />in the year ahead.</div>
+      </div>
+
+      <div id="foot">
+        <div class="from">From all of us at TaxWise</div>
+        <div class="cities">BANGALORE · CHENNAI · SINGAPORE</div>
+        <div class="url">twchartered.com</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var story = NY.fmt() === "story", W = 1080, H = story ? 1920 : 1350;
+      document.getElementById("mk").innerHTML = twMarkSVG({ fill: "currentColor" });
+      var fx = document.getElementById("fx");
+      fx.setAttribute("viewBox", "0 0 " + W + " " + H);
+      NY.bokeh(fx, { n: 10, w: W, h: H, rmin: 24, rmax: 64, color: "#e8c478", amax: 0.05, seed: 13 });
+      var bursts = story
+        ? [[150, 448, 130, 36, 31], [922, 418, 118, 32, 32], [918, 1392, 84, 28, 33], [150, 1318, 60, 22, 34]]
+        : [[148, 250, 124, 36, 31], [920, 232, 110, 32, 32], [935, 1030, 82, 28, 33], [110, 1072, 56, 22, 34]];
+      bursts.forEach(function (b) {
+        NY.burst(fx, { x: b[0], y: b[1], R: b[2], n: b[3], seed: b[4], color: "#e9cf8f", tip: "#fff3cf", glow: "#e8c478", width: 2, opacity: 0.6 });
+      });
+      NY.dust(fx, { n: 520, w: W, h: H, cx: W / 2, cy: H * 0.5, spread: 0.75, rmin: 0.5, rmax: 2.3, amin: 0.08, amax: 0.8, colors: ["#fff3cf", "#e8c478", "#ffffff"], seed: 9 });
+
+      var gl = document.getElementById("glints");
+      [[244, 70, 18], [838, 64, 14], [560, 40, 9]].forEach(function (p) { NY.glint(gl, p[0], p[1], p[2], "#fff6d8", "#e8c478"); });
+
+      NY.ready(["italic 500 44px 'Cormorant Garamond'", "italic 600 132px 'Cormorant Garamond'", "600 400px 'Cormorant Garamond'",
+                "500 31px Montserrat", "600 20px Montserrat", "700 33px Montserrat"]);
+    })();
+  </script>
+</body>
+</html>
